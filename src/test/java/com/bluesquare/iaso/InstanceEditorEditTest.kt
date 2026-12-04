@@ -233,6 +233,11 @@ class InstanceEditorEditTest(case: Case) : EditorCaseTest(case) {
                 expected = SELECT.replace("<symptoms>fever", "<symptoms>fever cough"),
             ),
             Case(
+                "a select_multiple's extra spaces aren't an empty choice: saved with one space, as Collect writes it",
+                "form_select.xml", SELECT, """{"symptoms": " fever  cough "}""",
+                expected = SELECT.replace("<symptoms>fever", "<symptoms>fever cough"),
+            ),
+            Case(
                 "each choice of a select_multiple is checked",
                 "form_select.xml", SELECT, """{"symptoms": "fever rash"}""",
                 refused = listOf("UNKNOWN_CHOICE symptoms: Unknown choice(s): rash; choices: fever, cough [fever rash]"),
