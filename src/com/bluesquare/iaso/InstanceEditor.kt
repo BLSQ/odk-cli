@@ -544,11 +544,11 @@ class InstanceEditor(private val csvs: Map<String, String> = emptyMap()) {
     data class EditError(
         val code: String,
         val path: String?,
-        val message: String,
-        val answer: String? = null,
-        val suggestions: List<String>? = null,
-        val choices: List<String>? = null,
-        val choicesCount: Int? = null,
+        private val message: String,
+        private val answer: String? = null,
+        private val suggestions: List<String>? = null,
+        private val choices: List<String>? = null,
+        private val choicesCount: Int? = null,
     ) {
         fun toJson(): JSONObject = JSONObject().put("code", code).put("path", path).put("message", message)
             .put("answer", answer).apply {
