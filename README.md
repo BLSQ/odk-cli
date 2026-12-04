@@ -206,6 +206,9 @@ or to drop what is IASO-specific.
 
 ## Development
 
+The rules a change must meet (complexity, parametrised cases, the native binary, test data) are in
+[REVIEW.md](REVIEW.md); coding agents read [AGENTS.md](AGENTS.md).
+
 ### Setup
 
 - JDK 17, for the JVM build and the tests
