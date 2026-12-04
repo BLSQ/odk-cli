@@ -24,6 +24,18 @@ class InstanceEditorNewTest(case: Case) : EditorCaseTest(case) {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
         fun cases(): List<Case> = listOf(
+            Case(
+                "what needs a phone, a start-geopoint (odk:setgeopoint) and an image in a label: the form loads, no location",
+                "form_media.xml", NEW, """{"name": "Zoé"}""",
+                expected = """<data id="media_form" version="2026120401"><start_location/><name>Zoé</name></data>""",
+            ),
+            Case(
+                "an external XML instance (jr://file/villages.xml) odk_cli isn't given: the form loads all the same",
+                "form_external_instance.xml", NEW, """{"age": "3"}""",
+                expected = """<data id="person_form" version="2026120301">
+                                <name/><age>3</age><meta><instanceID>{uuid}</instanceID></meta>
+                              </data>""",
+            ),
             // ---------- defaults ----------
             Case(
                 "the defaults, today() of odk-instance-first-load and the preloads, then the answers",

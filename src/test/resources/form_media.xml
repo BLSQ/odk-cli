@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>What needs a phone: a start-geopoint (odk:setgeopoint), an image in a label</h:title>
+    <model odk:xforms-version="1.0.0">
+      <itext>
+        <translation default="true()" lang="default">
+          <text id="/data/name:label">
+            <value>Name</value>
+            <value form="image">jr://images/name.png</value>
+          </text>
+        </translation>
+      </itext>
+      <instance>
+        <data id="media_form" version="2026120401">
+          <start_location/>
+          <name/>
+        </data>
+      </instance>
+      <bind nodeset="/data/start_location" type="geopoint"/>
+      <odk:setgeopoint event="odk-instance-first-load" ref="/data/start_location"/>
+      <bind nodeset="/data/name" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/name"><label ref="jr:itext('/data/name:label')"/></input>
+  </h:body>
+</h:html>

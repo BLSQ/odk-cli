@@ -185,6 +185,12 @@ class MainTest(case: CliCase) : CliCaseTest(case) {
                 // only the JSON: not the XML parser's own `[Fatal Error] ...` line before it
                 stderr = error(">> XML is invalid."),
             ),
+            CliCase(
+                "a form whose XML uses a namespace prefix it doesn't declare (h:html without xmlns:h)",
+                listOf("new", "-x", "tmp:form.xml", "-a", "{}"),
+                1, files = mapOf("form.xml" to "<h:html><h:head/><h:body/></h:html>"),
+                stderr = error(">> XML is invalid."),
+            ),
         )
 
     }
