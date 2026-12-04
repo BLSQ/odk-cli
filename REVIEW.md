@@ -52,7 +52,7 @@ flipped, a line removed, a constant changed) and checks that a test fails: a mut
 
 - No new surviving mutant in the code changed: each one gets a case that kills it, or a reason in the pull request
   (an equivalent mutant: the code behaves the same).
-- Today: 71 % of the mutants killed overall, a test strength of 85 % (killed / covered); `InstanceEditor` 156 of 179,
+- Today: 73 % of the mutants killed overall, a test strength of 88 % (killed / covered); `InstanceEditor` 165 of 179,
   `ChoiceSuggestions` 39 of 42, `AnswerChecks` 39 of 44. Don't let these go down.
 - `Main` and `EditArgs` show no coverage: `MainTest` and `UnsupportedFunctionsTest` run the command line in a child
   JVM, which PIT can't follow. For a change there, mutate by hand: change the code, run `./gradlew test --tests

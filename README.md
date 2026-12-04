@@ -1,7 +1,7 @@
 # odk-cli
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![CI](https://github.com/BLSQ/odk-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/BLSQ/odk-cli/actions/workflows/ci.yml)
-[![Test report](https://img.shields.io/badge/test%20report-250%20passing-brightgreen.svg)](https://gistpreview.github.io/?9930b5471d2f468342d0c77c8dbaa2a6/cases.html)
+[![Test report](https://img.shields.io/badge/test%20report-253%20passing-brightgreen.svg)](https://gistpreview.github.io/?9930b5471d2f468342d0c77c8dbaa2a6/cases.html)
 
 `odk_cli` is a command line tool (a native binary, no JVM needed) that runs an [ODK XForm](https://getodk.github.io/xforms-spec/)
 (an XLSForm, once converted) the way a form client would - [ODK Collect](https://github.com/getodk/collect),
@@ -19,7 +19,7 @@ clients differ. Enketo and ODK Web Forms implement the same spec with their own 
 but edge cases (an XPath function, a date format...) may differ.
 
 What it does, case by case (forms, answers, expected XML or errors, on the JVM and on the native binary):
-the **[test report](https://gistpreview.github.io/?9930b5471d2f468342d0c77c8dbaa2a6/cases.html)** (250 cases, all passing).
+the **[test report](https://gistpreview.github.io/?9930b5471d2f468342d0c77c8dbaa2a6/cases.html)** (253 cases, all passing).
 
 It is built for [IASO](https://github.com/BLSQ/iaso), to create and edit submissions server-side with the same results
 as in the form clients (see [Scope and contributions](#scope-and-contributions)).
