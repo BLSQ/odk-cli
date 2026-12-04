@@ -39,6 +39,11 @@ class LanguagesTest(case: Case) : EditorCaseTest(case) {
                 refused = listOf("UNKNOWN_CHOICE sex: Unknown choice(s): Female; did you mean: female? [Female]"),
             ),
             Case(
+                "a choice by its translated label (an itemset's jr:itext): its name suggested, the label being far from it",
+                "form_languages.xml", NEW, """{"name": "Zoé", "sex": "Homme"}""",
+                refused = listOf("UNKNOWN_CHOICE sex: Unknown choice(s): Homme; did you mean: male? [Homme]"),
+            ),
+            Case(
                 "a constraint's message in the default language",
                 "form_languages.xml", NEW, """{"name": "Zoé", "age": "130"}""",
                 refused = listOf("CONSTRAINT age: L'âge doit être inférieur à 120 ans [130]"),
