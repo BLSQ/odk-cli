@@ -43,6 +43,9 @@ class ChoiceSuggestionsTest {
         assertEquals("the classic", 3, distance("kitten", "sitting"))
         assertEquals("from nothing", 3, distance("", "abc"))
         assertEquals("either way", distance("abc", "yabd"), distance("yabd", "abc"))
+        assertEquals("one letter, the same", 0, distance("a", "a"))
+        assertEquals("from one letter", 1, distance("a", "ab"))
+        assertEquals("to one letter", 1, distance("ab", "a"))
     }
 
     // ---------- suggest ----------

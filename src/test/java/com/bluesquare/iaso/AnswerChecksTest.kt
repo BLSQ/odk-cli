@@ -20,6 +20,7 @@ class AnswerChecksTest {
     fun `a decimal is possible, NaN and the infinities aren't`() {
         assertFalse("2.5", impossible(DecimalData(2.5)))
         assertFalse("-0.25", impossible(DecimalData(-0.25)))
+        assertFalse("the largest finite one", impossible(DecimalData(Double.MAX_VALUE)))
         assertTrue("NaN", impossible(DecimalData(Double.NaN)))
         assertTrue("Infinity", impossible(DecimalData(Double.POSITIVE_INFINITY)))
         assertTrue("-Infinity", impossible(DecimalData(Double.NEGATIVE_INFINITY)))
@@ -30,6 +31,7 @@ class AnswerChecksTest {
         assertFalse("Brussels", impossible(point(50.85, 4.35)))
         assertFalse("a pole, the date line", impossible(point(90.0, -180.0)))
         assertFalse("the other pole and side", impossible(point(-90.0, 180.0)))
+        assertFalse("altitude and accuracy, any number", impossible(GeoPointData(doubleArrayOf(0.0, 0.0, -400.0, Double.MAX_VALUE))))
     }
 
     @Test
@@ -62,6 +64,14 @@ class AnswerChecksTest {
         assertEquals("U+0000", notInXml("\u0000"))
         assertEquals("U+001F", notInXml("\u001F"))
         assertEquals("U+000B", notInXml("vertical\u000Btab"))
+    }
+
+    @Test
+    fun `XML 1_0's ranges, each edge`() {
+        val held = listOf(0x9, 0xA, 0xD, 0x20, 0xD7FF, 0xE000, 0xFFFD, 0x10000, 0x10FFFF)
+        val refused = listOf(0x8, 0xC, 0x1F, 0xD800, 0xDFFF, 0xFFFE)
+        for (c in held) assertNull("U+%04X".format(c), notInXml(String(Character.toChars(c))))
+        for (c in refused) assertEquals("U+%04X".format(c), notInXml(String(Character.toChars(c))))
     }
 
     @Test
