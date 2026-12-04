@@ -19,7 +19,7 @@ clients differ. Enketo and ODK Web Forms implement the same spec with their own 
 but edge cases (an XPath function, a date format...) may differ.
 
 What it does, case by case (forms, answers, expected XML or errors, on the JVM and on the native binary):
-the **[test report](https://gistpreview.github.io/?9930b5471d2f468342d0c77c8dbaa2a6/cases.html)** (257 cases, all passing).
+the **[test report](https://gistpreview.github.io/?9930b5471d2f468342d0c77c8dbaa2a6/cases.html)** (257 cases on the JVM and 247 against the native binary, all passing; main as of 2026-12-04).
 
 It is built for [IASO](https://github.com/BLSQ/iaso), to create and edit submissions server-side with the same results
 as in the form clients (see [Scope and contributions](#scope-and-contributions)).
@@ -264,11 +264,14 @@ Running them:
 
 **The test report**: `scripts/test.sh` ends by writing `build/reports/tests/cases.html` (and `cases.md`), every case
 readable without the code: its form as XLSForm tables, the answers, the expected XML or errors, its result on the JVM
-and on the binary, with filters (passed, failed, skipped). To publish it:
+and on the binary, with filters (passed, failed, skipped). To publish it, after a full `scripts/test.sh` run on `main`
+(the binary built from it):
 
-    gh gist create build/reports/tests/cases.html    # viewed at https://gistpreview.github.io/?<gist id>/cases.html
+    gh gist edit 9930b5471d2f468342d0c77c8dbaa2a6 -f cases.html build/reports/tests/cases.html
 
-then update the link and the count of the badge and the links in this README.
+The gist keeps its link (the badge and the links of this README); update the counts and the date in them. For a
+report of your own (a branch), `gh gist create build/reports/tests/cases.html`, viewed at
+`https://gistpreview.github.io/?<gist id>/cases.html`.
 
 ### Release
 
