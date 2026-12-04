@@ -22,6 +22,14 @@ class InstanceEditorRepeatsTest(case: Case) : EditorCaseTest(case) {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
         fun cases(): List<Case> = listOf(
+            Case(
+                "the problems in the order of the form, a repeat's 2nd instance included: before a question after it",
+                "form_repeat_required.xml", NEW, """{"child/name": "Bob", "child[2]/age": "3", "visited": "maybe"}""",
+                refused = listOf(
+                    "REQUIRED child[2]/name: Answer is required",
+                    "UNKNOWN_CHOICE visited: Unknown choice(s): maybe; choices: yes, no [maybe]",
+                ),
+            ),
             // ---------- a repeat: new ----------
             Case(
                 "new creates the instances the answers name, what counts them follows",

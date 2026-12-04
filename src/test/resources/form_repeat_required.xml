@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>A repeat with a required question, then a select after it</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="children_form" version="2026120401">
+          <child jr:template="">
+            <name/>
+            <age/>
+          </child>
+          <visited/>
+        </data>
+      </instance>
+      <bind nodeset="/data/child/name" type="string" required="true()"/>
+      <bind nodeset="/data/child/age" type="int"/>
+      <bind nodeset="/data/visited" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/child">
+      <label>Child</label>
+      <repeat nodeset="/data/child">
+        <input ref="/data/child/name"><label>Name</label></input>
+        <input ref="/data/child/age"><label>Age</label></input>
+      </repeat>
+    </group>
+    <select1 ref="/data/visited">
+      <label>Visited?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+  </h:body>
+</h:html>
