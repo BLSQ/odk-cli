@@ -85,9 +85,9 @@ abstract class EditorCaseTest(private val case: Case) {
                 )
             }
         } catch (e: InstanceEditor.EditException) {
-            e.errors.joinToString("\n", transform = ::line)
+            e.errors.joinToString("\n") { line(it.toJson()) }
         }
-        return response to warnings.orEmpty().map(::line)
+        return response to warnings.orEmpty().map { line(it.toJson()) }
     }
 
     /** As [inProcess], from the binary's exit code, stdout and stderr; any other failure (`{"error"}`) fails the case. */
@@ -127,16 +127,43 @@ abstract class EditorCaseTest(private val case: Case) {
         fun withPlaceholders(xml: String) = xml.replace(NOW, "{now}").replace(UUID, "{uuid}")
             .replace(LocalDate.now().toString(), "{today}")
 
-        fun line(e: InstanceEditor.EditError) =
-            "${e.code} ${e.path ?: "-"}: ${e.message}" + (e.answer?.let { " [$it]" } ?: "")
+        /**
+         * An error as odk_cli prints it on stderr (`EditError.toJson`, also on the JVM), on one line:
+         * `CODE path: message [answer]` - a null `path` or `answer` is left out of its JSON. The choice fields of an
+         * `UNKNOWN_CHOICE` are checked against its message (see [checkChoiceFields]).
+         */
+        fun line(e: JSONObject): String {
+            checkChoiceFields(e)
+            val path = e.optString("path").ifEmpty { "-" }
+            val answer = if (e.has("answer")) " [${e.getString("answer")}]" else ""
+            return "${e.getString("code")} $path: ${e.getString("message")}$answer"
+        }
 
-        /** [line] of an error as odk_cli prints it on stderr: a null `path` or `answer` is left out of its JSON */
-        fun line(e: JSONObject) = line(
-            InstanceEditor.EditError(
-                e.getString("code"), e.optString("path").ifEmpty { null }, e.getString("message"),
-                if (e.has("answer")) e.getString("answer") else null,
-            )
-        )
+        private val DID_YOU_MEAN = Regex("""; did you mean: (.+)\?$""")
+        private val CHOICES = Regex("""; choices(?: \(first (\d+) of (\d+)\))?: (.+?)(, \.\.\.)?$""")
+
+        /**
+         * An `UNKNOWN_CHOICE`'s `suggestions`, `choices`, `choices_count` and `choices_truncated` say what its message
+         * says (IASO reads the fields, a person the message); no other error has them.
+         */
+        private fun checkChoiceFields(e: JSONObject) {
+            val code = e.getString("code")
+            val fields = listOf("suggestions", "choices", "choices_count", "choices_truncated").filter(e::has)
+            if (code != "UNKNOWN_CHOICE") {
+                assertEquals("choice fields of a $code", emptyList<String>(), fields)
+                return
+            }
+            val message = e.getString("message")
+            val suggestions = DID_YOU_MEAN.find(message)?.groupValues?.get(1)?.split(", ").orEmpty()
+            assertEquals("suggestions of: $message", suggestions, e.getJSONArray("suggestions").map { it as String })
+            val choices = e.getJSONArray("choices").map { it as String }
+            val count = e.getInt("choices_count")
+            assertEquals("choices_truncated of: $message", choices.size < count, e.getBoolean("choices_truncated"))
+            val listed = CHOICES.find(message) ?: return
+            assertEquals("choices of: $message", listed.groupValues[3].split(", "), choices)
+            val counted = listed.groupValues[2].ifEmpty { "${choices.size}" }.toInt()
+            assertEquals("choices_count of: $message", counted, count)
+        }
 
         /** The XML on one line: no whitespace between elements, no namespace declarations, attributes sorted. */
         fun canonical(xml: String): String = canonical(
