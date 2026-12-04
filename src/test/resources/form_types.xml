@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Types: one question of each, as pyxform writes them</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="measures_form" version="2026120301">
+          <count/>
+          <weight/>
+          <visit_date/>
+          <visit_time/>
+          <visited_at/>
+          <location/>
+          <comment/>
+        </data>
+      </instance>
+      <bind nodeset="/data/count" type="int"/>
+      <bind nodeset="/data/weight" type="decimal"/>
+      <bind nodeset="/data/visit_date" type="date"/>
+      <bind nodeset="/data/visit_time" type="time"/>
+      <bind nodeset="/data/visited_at" type="dateTime"/>
+      <bind nodeset="/data/location" type="geopoint"/>
+      <bind nodeset="/data/comment" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/count"><label>Count (integer)</label></input>
+    <input ref="/data/weight"><label>Weight (decimal)</label></input>
+    <input ref="/data/visit_date"><label>Visit date</label></input>
+    <input ref="/data/visit_time"><label>Visit time</label></input>
+    <input ref="/data/visited_at"><label>Visited at (datetime)</label></input>
+    <input ref="/data/location"><label>Location (geopoint)</label></input>
+    <input ref="/data/comment"><label>Comment (text)</label></input>
+  </h:body>
+</h:html>

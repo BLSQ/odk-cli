@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Texte : accents, émojis, caractères spéciaux</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="village_visit" version="2026120301">
+          <prénom/>
+          <comment/>
+          <village/>
+          <motif/>
+        </data>
+      </instance>
+      <bind nodeset="/data/prénom" type="string"/>
+      <bind nodeset="/data/comment" type="string"/>
+      <bind nodeset="/data/village" type="string"/>
+      <bind nodeset="/data/motif" type="string" constraint="regex(., '^[A-Za-zÀ-ÿ ]+$')" jr:constraintMsg="Lettres seulement : pas de chiffres ni d'émojis"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/prénom"><label>Prénom</label></input>
+    <input ref="/data/comment"><label>Commentaire</label></input>
+    <select1 ref="/data/village">
+      <label>Village</label>
+      <item><label>Liège</label><value>liège</value></item>
+      <item><label>Évère</label><value>évère</value></item>
+      <item><label>Namur</label><value>namur</value></item>
+    </select1>
+    <input ref="/data/motif"><label>Motif de la visite</label></input>
+  </h:body>
+</h:html>

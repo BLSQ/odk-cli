@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Load events</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="followup_form" version="2026120301">
+          <name/>
+          <loaded_by/>
+          <first_loaded_by/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/name" type="string"/>
+      <bind nodeset="/data/loaded_by" type="string"/>
+      <bind nodeset="/data/first_loaded_by" type="string"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+      <setvalue event="odk-instance-load" ref="/data/loaded_by" value="'every load'"/>
+      <setvalue event="odk-instance-first-load" ref="/data/first_loaded_by" value="'first load'"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/name"><label>Name</label></input>
+  </h:body>
+</h:html>

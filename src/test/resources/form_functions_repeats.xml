@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Functions over a repeat</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="functions_repeats" version="2026120302">
+          <person jr:template="">
+            <first_name/>
+            <age/>
+            <position/>
+            <adult/>
+          </person>
+          <count/>
+          <total_age/>
+          <oldest/>
+          <youngest/>
+          <second_age/>
+          <adults/>
+          <names/>
+        </data>
+      </instance>
+      <bind nodeset="/data/person/first_name" type="string"/>
+      <bind nodeset="/data/person/age" type="int"/>
+      <bind nodeset="/data/person/position" type="int" calculate="position(..)"/>
+      <bind nodeset="/data/person/adult" type="string" calculate="../age &gt;= 18"/>
+      <bind nodeset="/data/count" type="int" calculate="count(/data/person)"/>
+      <bind nodeset="/data/total_age" type="int" calculate="sum(/data/person/age)"/>
+      <bind nodeset="/data/oldest" type="int" calculate="max(/data/person/age)"/>
+      <bind nodeset="/data/youngest" type="int" calculate="min(/data/person/age)"/>
+      <bind nodeset="/data/second_age" type="int" calculate="indexed-repeat(/data/person/age, /data/person, 2)"/>
+      <bind nodeset="/data/adults" type="int" calculate="count(/data/person[age &gt;= 18])"/>
+      <bind nodeset="/data/names" type="string" calculate="join(', ', /data/person/first_name)"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/person"><label>Personne</label>
+      <repeat nodeset="/data/person">
+        <input ref="/data/person/first_name"><label>Prénom</label></input>
+        <input ref="/data/person/age"><label>Âge</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

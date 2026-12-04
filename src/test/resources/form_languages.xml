@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Languages: French by default, English, as pyxform writes label::French (fr) and label::English (en)</h:title>
+    <model odk:xforms-version="1.0.0">
+      <itext>
+        <translation default="true()" lang="French (fr)">
+          <text id="/data/name:label"><value>Nom</value></text>
+          <text id="/data/name:jr:requiredMsg"><value>Le nom est obligatoire</value></text>
+          <text id="/data/age:label"><value>Âge</value></text>
+          <text id="/data/age:jr:constraintMsg"><value>L'âge doit être inférieur à 120 ans</value></text>
+          <text id="/data/sex:label"><value>Sexe</value></text>
+          <text id="sex-0"><value>Femme</value></text>
+          <text id="sex-1"><value>Homme</value></text>
+        </translation>
+        <translation lang="English (en)">
+          <text id="/data/name:label"><value>Name</value></text>
+          <text id="/data/name:jr:requiredMsg"><value>The name is required</value></text>
+          <text id="/data/age:label"><value>Age</value></text>
+          <text id="/data/age:jr:constraintMsg"><value>Age must be under 120</value></text>
+          <text id="/data/sex:label"><value>Sex</value></text>
+          <text id="sex-0"><value>Female</value></text>
+          <text id="sex-1"><value>Male</value></text>
+        </translation>
+      </itext>
+      <instance>
+        <data id="patient_registration" version="2026120301">
+          <name/>
+          <age/>
+          <sex/>
+          <sex_label/>
+          <meta>
+            <instanceName/>
+          </meta>
+        </data>
+      </instance>
+      <instance id="sex">
+        <root>
+          <item><itextId>sex-0</itextId><name>female</name></item>
+          <item><itextId>sex-1</itextId><name>male</name></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/name" type="string" required="true()" jr:requiredMsg="jr:itext('/data/name:jr:requiredMsg')"/>
+      <bind nodeset="/data/age" type="int" constraint=". &lt; 120" jr:constraintMsg="jr:itext('/data/age:jr:constraintMsg')"/>
+      <bind nodeset="/data/sex" type="string"/>
+      <bind nodeset="/data/sex_label" type="string" calculate="jr:choice-name( /data/sex , ' /data/sex ')"/>
+      <bind nodeset="/data/meta/instanceName" type="string" calculate="concat( /data/name , ' (',  /data/sex_label , ')')"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/name"><label ref="jr:itext('/data/name:label')"/></input>
+    <input ref="/data/age"><label ref="jr:itext('/data/age:label')"/></input>
+    <select1 ref="/data/sex">
+      <label ref="jr:itext('/data/sex:label')"/>
+      <itemset nodeset="instance('sex')/root/item"><value ref="name"/><label ref="jr:itext(itextId)"/></itemset>
+    </select1>
+  </h:body>
+</h:html>

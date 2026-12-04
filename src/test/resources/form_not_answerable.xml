@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>What an answer can't set</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="household_check" version="2026120301">
+          <start/>
+          <household>
+            <size/>
+          </household>
+          <double/>
+          <checked_on/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/start" type="dateTime" jr:preload="timestamp" jr:preloadParams="start"/>
+      <bind nodeset="/data/household/size" type="int"/>
+      <bind nodeset="/data/double" type="int" calculate="/data/household/size * 2"/>
+      <bind nodeset="/data/checked_on" type="date" readonly="true()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/household">
+      <label>Household</label>
+      <input ref="/data/household/size"><label>Size</label></input>
+    </group>
+    <input ref="/data/checked_on"><label>Checked on</label></input>
+  </h:body>
+</h:html>

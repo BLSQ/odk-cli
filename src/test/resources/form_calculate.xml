@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Calculate: a total</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="household_form" version="2026120301">
+          <adults/>
+          <children/>
+          <total/>
+        </data>
+      </instance>
+      <bind nodeset="/data/adults" type="int"/>
+      <bind nodeset="/data/children" type="int"/>
+      <bind nodeset="/data/total" type="int" calculate="/data/adults + /data/children"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/adults"><label>Adults</label></input>
+    <input ref="/data/children"><label>Children</label></input>
+  </h:body>
+</h:html>

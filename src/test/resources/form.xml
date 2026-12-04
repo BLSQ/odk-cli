@@ -1,0 +1,364 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/xforms" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>HIV program - Suivi</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="hiv_program_suivi" version="2025060901">
+          <main_title>
+            <statut>
+              <sv_statut_patient/>
+            </statut>
+            <group_entete>
+              <date_rapportage/>
+              <resp_ex/>
+            </group_entete>
+            <group_identifiant>
+              <date_der_disp/>
+              <code_patient/>
+              <generated_note_name_16/>
+            </group_identifiant>
+            <group_suivi_patient>
+              <genre_patient/>
+              <generated_note_name_21/>
+              <age_patient/>
+              <cons_age_patient/>
+              <sv_age_patient/>
+              <poids_patient/>
+              <cons_poids_patient/>
+              <sv_poids_patient/>
+              <jours_disp/>
+              <regime/>
+              <stable/>
+              <cons_stable/>
+              <sv_stable/>
+              <tb_vih/>
+              <cons_tb_vih/>
+              <sv_tb_vih/>
+              <type_vih/>
+              <cons_type_vih/>
+              <sv_type_vih/>
+              <ligne_thera/>
+              <date_notif/>
+            </group_suivi_patient>
+          </main_title>
+          <rep_statut_patient/>
+          <rep_age_patient/>
+          <rep_poids_patient/>
+          <rep_stable/>
+          <rep_tb_vih/>
+          <rep_type_vih/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </data>
+      </instance>
+      <instance id="statut">
+        <root>
+          <item>
+            <name>an</name>
+            <label>Ancien</label>
+          </item>
+          <item>
+            <name>to</name>
+            <label>Transfert Out</label>
+          </item>
+          <item>
+            <name>dc</name>
+            <label>Décès</label>
+          </item>
+          <item>
+            <name>at</name>
+            <label>En arrêt de traitement</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="ouinon">
+        <root>
+          <item>
+            <name>1</name>
+            <label>Oui</label>
+          </item>
+          <item>
+            <name>0</name>
+            <label>Non</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="jourdisp">
+        <root>
+          <item>
+            <name>30</name>
+            <label>30</label>
+          </item>
+          <item>
+            <name>60</name>
+            <label>60</label>
+          </item>
+          <item>
+            <name>90</name>
+            <label>90</label>
+          </item>
+          <item>
+            <name>180</name>
+            <label>180</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="regime">
+        <root>
+          <item>
+            <name>ABC/3TC/ATV-r</name>
+            <label>ABC/3TC/ATV-r</label>
+          </item>
+          <item>
+            <name>ABC/3TC/DTG</name>
+            <label>ABC/3TC/DTG</label>
+          </item>
+          <item>
+            <name>ABC/3TC/EFV</name>
+            <label>ABC/3TC/EFV</label>
+          </item>
+          <item>
+            <name>ABC/3TC/LPV-r</name>
+            <label>ABC/3TC/LPV-r</label>
+          </item>
+          <item>
+            <name>ABC/3TC/NVP</name>
+            <label>ABC/3TC/NVP</label>
+          </item>
+          <item>
+            <name>AZT/3TC/ABC</name>
+            <label>AZT/3TC/ABC</label>
+          </item>
+          <item>
+            <name>AZT/3TC/ATV-r</name>
+            <label>AZT/3TC/ATV-r</label>
+          </item>
+          <item>
+            <name>AZT/3TC/DTG</name>
+            <label>AZT/3TC/DTG</label>
+          </item>
+          <item>
+            <name>AZT/3TC/EFV</name>
+            <label>AZT/3TC/EFV</label>
+          </item>
+          <item>
+            <name>AZT/3TC/LPV-r</name>
+            <label>AZT/3TC/LPV-r</label>
+          </item>
+          <item>
+            <name>AZT/3TC/TDF</name>
+            <label>AZT/3TC/TDF</label>
+          </item>
+          <item>
+            <name>TDF/3TC/ATV-r</name>
+            <label>TDF/3TC/ATV-r</label>
+          </item>
+          <item>
+            <name>TDF/3TC/DTG</name>
+            <label>TDF/3TC/DTG</label>
+          </item>
+          <item>
+            <name>TDF/3TC/EFV</name>
+            <label>TDF/3TC/EFV</label>
+          </item>
+          <item>
+            <name>TDF/3TC/LPV-r</name>
+            <label>TDF/3TC/LPV-r</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="typevih">
+        <root>
+          <item>
+            <name>1</name>
+            <label>VIH 1</label>
+          </item>
+          <item>
+            <name>2</name>
+            <label>VIH 2</label>
+          </item>
+          <item>
+            <name>12</name>
+            <label>VIH 1 + VIH 2</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="lignethera">
+        <root>
+          <item>
+            <name>1</name>
+            <label>Ligne 1</label>
+          </item>
+          <item>
+            <name>2</name>
+            <label>Ligne 2</label>
+          </item>
+          <item>
+            <name>4</name>
+            <label>--</label>
+          </item>
+        </root>
+      </instance>
+      <bind nodeset="/data/main_title/statut/sv_statut_patient" type="string" required="true()"/>
+      <bind nodeset="/data/main_title/group_entete/date_rapportage" type="date" required="true()"/>
+      <bind nodeset="/data/main_title/group_entete/resp_ex" type="string"/>
+      <bind nodeset="/data/main_title/group_identifiant/date_der_disp" type="date" required="true()"/>
+      <bind nodeset="/data/main_title/group_identifiant/code_patient" type="string" required="true()" calculate="&quot;&quot;"/>
+      <bind nodeset="/data/main_title/group_identifiant/generated_note_name_16" readonly="true()" type="string"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/genre_patient" type="string" relevant=" /data/main_title/statut/sv_statut_patient  ='an'" calculate="&quot;&quot;"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/generated_note_name_21" readonly="true()" type="string" relevant=" /data/main_title/statut/sv_statut_patient  ='an'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/age_patient" type="string" relevant=" /data/main_title/statut/sv_statut_patient  ='an'" calculate="&quot;&quot;"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/cons_age_patient" type="string" required="true()" relevant=" /data/main_title/statut/sv_statut_patient  ='an'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/sv_age_patient" type="int" required="true()" constraint=".&gt;=0 and .&lt;120" relevant=" /data/main_title/group_suivi_patient/cons_age_patient ='0'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/poids_patient" type="string" relevant=" /data/main_title/statut/sv_statut_patient  ='an'" calculate="&quot;&quot;"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/cons_poids_patient" type="string" required="true()" relevant=" /data/main_title/statut/sv_statut_patient  ='an'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/sv_poids_patient" type="int" required="true()" constraint=".&gt;=0 and .&lt;200" relevant=" /data/main_title/group_suivi_patient/cons_poids_patient ='0'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/jours_disp" type="string" required="true()" relevant=" /data/main_title/statut/sv_statut_patient  ='an'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/regime" type="string" required="true()" relevant=" /data/main_title/statut/sv_statut_patient  ='an'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/stable" type="string" relevant=" /data/main_title/statut/sv_statut_patient  ='an'" calculate="&quot;&quot;"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/cons_stable" type="string" required="true()" relevant=" /data/main_title/statut/sv_statut_patient  ='an'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/sv_stable" type="string" required="true()" relevant=" /data/main_title/group_suivi_patient/cons_stable ='0'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/tb_vih" type="string" relevant=" /data/main_title/statut/sv_statut_patient  ='an'" calculate="&quot;&quot;"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/cons_tb_vih" type="string" required="true()" relevant=" /data/main_title/statut/sv_statut_patient  ='an'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/sv_tb_vih" type="string" required="true()" relevant=" /data/main_title/group_suivi_patient/cons_tb_vih ='0'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/type_vih" type="string" relevant=" /data/main_title/statut/sv_statut_patient  ='an'" calculate="&quot;&quot;"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/cons_type_vih" type="string" required="true()" relevant=" /data/main_title/statut/sv_statut_patient  ='an'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/sv_type_vih" type="string" required="true()" relevant=" /data/main_title/group_suivi_patient/cons_type_vih ='0'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/ligne_thera" type="string" required="true()" relevant=" /data/main_title/statut/sv_statut_patient  ='an'"/>
+      <bind nodeset="/data/main_title/group_suivi_patient/date_notif" type="date" relevant=" /data/main_title/statut/sv_statut_patient ='to' or  /data/main_title/statut/sv_statut_patient ='dc' or  /data/main_title/statut/sv_statut_patient ='at'"/>
+      <bind nodeset="/data/rep_statut_patient" type="string" calculate=" /data/main_title/statut/sv_statut_patient "/>
+      <bind nodeset="/data/rep_age_patient" type="string" calculate="if( /data/main_title/group_suivi_patient/cons_age_patient ='1', /data/main_title/group_suivi_patient/age_patient , /data/main_title/group_suivi_patient/sv_age_patient )"/>
+      <bind nodeset="/data/rep_poids_patient" type="string" calculate="if( /data/main_title/group_suivi_patient/cons_poids_patient ='1', /data/main_title/group_suivi_patient/poids_patient , /data/main_title/group_suivi_patient/sv_poids_patient )"/>
+      <bind nodeset="/data/rep_stable" type="string" calculate="if( /data/main_title/group_suivi_patient/cons_stable ='1', /data/main_title/group_suivi_patient/stable , /data/main_title/group_suivi_patient/sv_stable )"/>
+      <bind nodeset="/data/rep_tb_vih" type="string" calculate="if( /data/main_title/group_suivi_patient/cons_tb_vih ='1', /data/main_title/group_suivi_patient/tb_vih , /data/main_title/group_suivi_patient/sv_tb_vih )"/>
+      <bind nodeset="/data/rep_type_vih" type="string" calculate="if( /data/main_title/group_suivi_patient/cons_type_vih ='1', /data/main_title/group_suivi_patient/type_vih , /data/main_title/group_suivi_patient/sv_type_vih )"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/main_title">
+      <label>HIV program</label>
+      <group ref="/data/main_title/statut">
+        <select1 ref="/data/main_title/statut/sv_statut_patient">
+          <label>Statut du patient</label>
+          <itemset nodeset="instance('statut')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+      </group>
+      <group appearance="field-list" ref="/data/main_title/group_entete">
+        <label>Entête du formulaire</label>
+        <input ref="/data/main_title/group_entete/date_rapportage">
+          <label>Date de rapportage</label>
+        </input>
+        <input ref="/data/main_title/group_entete/resp_ex">
+          <label>Responsable de l'exercice</label>
+        </input>
+      </group>
+      <group appearance="field-list" ref="/data/main_title/group_identifiant">
+        <label>Identifiant patient(e)</label>
+        <input ref="/data/main_title/group_identifiant/date_der_disp">
+          <label>Date de la dernière dispensation</label>
+        </input>
+        <input ref="/data/main_title/group_identifiant/generated_note_name_16">
+          <label> Code Patient : <output value=" /data/main_title/group_identifiant/code_patient "/> </label>
+        </input>
+      </group>
+      <group appearance="field-list" ref="/data/main_title/group_suivi_patient">
+        <label>Suivi patient(e)</label>
+        <input ref="/data/main_title/group_suivi_patient/generated_note_name_21">
+          <label> Genre : <output value=" /data/main_title/group_suivi_patient/genre_patient "/> </label>
+        </input>
+        <select1 ref="/data/main_title/group_suivi_patient/cons_age_patient">
+          <label> Conserver la valeur actuelle pour âge : <output value=" /data/main_title/group_suivi_patient/age_patient "/> ? </label>
+          <itemset nodeset="instance('ouinon')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <input ref="/data/main_title/group_suivi_patient/sv_age_patient">
+          <label>Âge</label>
+        </input>
+        <select1 ref="/data/main_title/group_suivi_patient/cons_poids_patient">
+          <label> Conserver la valeur actuelle pour poids : <output value=" /data/main_title/group_suivi_patient/poids_patient "/> ? </label>
+          <itemset nodeset="instance('ouinon')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <input ref="/data/main_title/group_suivi_patient/sv_poids_patient">
+          <label>Poids</label>
+        </input>
+        <select1 appearance="minimal" ref="/data/main_title/group_suivi_patient/jours_disp">
+          <label>Nombre de jours dispensés</label>
+          <itemset nodeset="instance('jourdisp')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <select1 appearance="minimal" ref="/data/main_title/group_suivi_patient/regime">
+          <label>Régime</label>
+          <itemset nodeset="instance('regime')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <select1 ref="/data/main_title/group_suivi_patient/cons_stable">
+          <label> Conserver la valeur actuelle pour Stable : <output value=" /data/main_title/group_suivi_patient/stable "/> ? </label>
+          <itemset nodeset="instance('ouinon')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <select1 appearance="minimal" ref="/data/main_title/group_suivi_patient/sv_stable">
+          <label>Stable</label>
+          <itemset nodeset="instance('ouinon')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <select1 ref="/data/main_title/group_suivi_patient/cons_tb_vih">
+          <label> Conserver la valeur actuelle pour TB/VIH : <output value=" /data/main_title/group_suivi_patient/tb_vih "/> ? </label>
+          <itemset nodeset="instance('ouinon')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <select1 appearance="minimal" ref="/data/main_title/group_suivi_patient/sv_tb_vih">
+          <label>TB / VIH</label>
+          <itemset nodeset="instance('ouinon')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <select1 ref="/data/main_title/group_suivi_patient/cons_type_vih">
+          <label> Conserver la valeur actuelle pour Type VIH : <output value=" /data/main_title/group_suivi_patient/type_vih "/> ? </label>
+          <itemset nodeset="instance('ouinon')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <select1 appearance="minimal" ref="/data/main_title/group_suivi_patient/sv_type_vih">
+          <label>Type de VIH</label>
+          <itemset nodeset="instance('typevih')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <select1 appearance="minimal" ref="/data/main_title/group_suivi_patient/ligne_thera">
+          <label>Ligne thérapeutique</label>
+          <itemset nodeset="instance('lignethera')/root/item">
+            <value ref="name"/>
+            <label ref="label"/>
+          </itemset>
+        </select1>
+        <input ref="/data/main_title/group_suivi_patient/date_notif">
+          <label>Date de notification</label>
+        </input>
+      </group>
+    </group>
+  </h:body>
+</h:html>

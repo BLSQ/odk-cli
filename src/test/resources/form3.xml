@@ -1,0 +1,217 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/xforms" xmlns:odk="http://www.opendatakit.org/xforms">
+    <h:head>
+        <h:title>Screening test</h:title>
+        <model odk:xforms-version="1.0.0">
+            <itext>
+                <translation lang="fr" default="true()">
+                    <text id="position-0">
+                        <value>1</value>
+                        <value form="image">jr://images/1.png</value>
+                    </text>
+                    <text id="position-1">
+                        <value>2</value>
+                        <value form="image">jr://images/2.png</value>
+                    </text>
+                    <text id="position-2">
+                        <value>3</value>
+                        <value form="image">jr://images/3.png</value>
+                    </text>
+                    <text id="position-3">
+                        <value>4</value>
+                        <value form="image">jr://images/4.png</value>
+                    </text>
+                    <text id="position-4">
+                        <value>5</value>
+                        <value form="image">jr://images/5.png</value>
+                    </text>
+                    <text id="position-5">
+                        <value>6</value>
+                        <value form="image">jr://images/6.png</value>
+                    </text>
+                    <text id="position-6">
+                        <value>7</value>
+                        <value form="image">jr://images/7.png</value>
+                    </text>
+                    <text id="position-7">
+                        <value>8</value>
+                        <value form="image">jr://images/8.png</value>
+                    </text>
+                    <text id="position-8">
+                        <value>9</value>
+                        <value form="image">jr://images/9.png</value>
+                    </text>
+                    <text id="position-9">
+                        <value>10</value>
+                        <value form="image">jr://images/10.png</value>
+                    </text>
+                </translation>
+            </itext>
+            <instance>
+                <data id="screening_test" version="2025041801">
+                    <today/>
+                    <deviceid/>
+                    <user_profile/>
+                    <serie_id/>
+                    <CATT>
+                        <absent/>
+                        <position>1</position>
+                        <result>not_done</result>
+                        <absent_reason/>
+                    </CATT>
+                    <quality_control_group>
+                        <rdt_control_picture/>
+                    </quality_control_group>
+                    <is_suspect/>
+                    <is_not_done/>
+                    <first_test_done/>
+                    <is_absent/>
+                    <meta>
+                        <instanceID/>
+                    </meta>
+                </data>
+            </instance>
+            <instance id="yes_no">
+                <root>
+                    <item>
+                        <name>yes</name>
+                        <label>Oui</label>
+                    </item>
+                    <item>
+                        <name>no</name>
+                        <label>Non</label>
+                    </item>
+                </root>
+            </instance>
+            <instance id="position">
+                <root>
+                    <item>
+                        <itextId>position-0</itextId>
+                        <name>1</name>
+                    </item>
+                    <item>
+                        <itextId>position-1</itextId>
+                        <name>2</name>
+                    </item>
+                    <item>
+                        <itextId>position-2</itextId>
+                        <name>3</name>
+                    </item>
+                    <item>
+                        <itextId>position-3</itextId>
+                        <name>4</name>
+                    </item>
+                    <item>
+                        <itextId>position-4</itextId>
+                        <name>5</name>
+                    </item>
+                    <item>
+                        <itextId>position-5</itextId>
+                        <name>6</name>
+                    </item>
+                    <item>
+                        <itextId>position-6</itextId>
+                        <name>7</name>
+                    </item>
+                    <item>
+                        <itextId>position-7</itextId>
+                        <name>8</name>
+                    </item>
+                    <item>
+                        <itextId>position-8</itextId>
+                        <name>9</name>
+                    </item>
+                    <item>
+                        <itextId>position-9</itextId>
+                        <name>10</name>
+                    </item>
+                </root>
+            </instance>
+            <instance id="result">
+                <root>
+                    <item>
+                        <name>positive</name>
+                        <label>Positif</label>
+                    </item>
+                    <item>
+                        <name>negative</name>
+                        <label>Négatif</label>
+                    </item>
+                    <item>
+                        <name>not_done</name>
+                        <label>Non fait</label>
+                    </item>
+                </root>
+            </instance>
+            <instance id="absent_reason">
+                <root>
+                    <item>
+                        <name>temporary</name>
+                        <label>Absent temporairement</label>
+                    </item>
+                    <item>
+                        <name>address_changed</name>
+                        <label>Changement d'adresse</label>
+                    </item>
+                    <item>
+                        <name>refusal</name>
+                        <label>Refus de confirmation ou d'autres tests</label>
+                    </item>
+                </root>
+            </instance>
+            <bind nodeset="/data/today" jr:preload="date" type="date" jr:preloadParams="today"/>
+            <bind nodeset="/data/deviceid" jr:preload="property" type="string" jr:preloadParams="deviceid"/>
+            <bind nodeset="/data/user_profile" type="string" calculate="&quot;&quot;"/>
+            <bind nodeset="/data/serie_id" type="string" calculate="&quot;&quot;"/>
+            <bind nodeset="/data/CATT/absent" type="string"/>
+            <bind nodeset="/data/CATT/position" type="string" relevant=" /data/CATT/absent  = 'no'"/>
+            <bind nodeset="/data/CATT/result" type="string" required="true()" relevant=" /data/CATT/absent  = 'no'"/>
+            <bind nodeset="/data/CATT/absent_reason" type="string" required="true()" relevant=" /data/CATT/absent  = 'yes'"/>
+            <bind nodeset="/data/quality_control_group/rdt_control_picture" type="binary" required="true()" relevant=" /data/CATT/result ='positive' or ( /data/CATT/result ='negative' and (random() &lt;= if( /data/user_profile  = 'UM' or  /data/user_profile  = 'MUM', 0.006, 0.06)))" orx:max-pixels="1024"/>
+            <bind nodeset="/data/is_suspect" type="string" calculate=" /data/CATT/result ='positive'"/>
+            <bind nodeset="/data/is_not_done" type="string" calculate=" /data/CATT/result ='not_done'"/>
+            <bind nodeset="/data/first_test_done" type="string" calculate=" /data/CATT/result !='not_done'"/>
+            <bind nodeset="/data/is_absent" type="string" calculate=" /data/CATT/absent  = 'yes'"/>
+            <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+        </model>
+    </h:head>
+    <h:body>
+        <group appearance="field-list" ref="/data/CATT">
+            <label>CATT</label>
+            <select1 ref="/data/CATT/absent">
+                <label>Absent</label>
+                <itemset nodeset="instance('yes_no')/root/item">
+                    <value ref="name"/>
+                    <label ref="label"/>
+                </itemset>
+            </select1>
+            <select1 appearance="compact-5" ref="/data/CATT/position">
+                <label>position</label>
+                <itemset nodeset="instance('position')/root/item">
+                    <value ref="name"/>
+                    <label ref="jr:itext(itextId)"/>
+                </itemset>
+            </select1>
+            <select1 ref="/data/CATT/result">
+                <label>Résultat</label>
+                <itemset nodeset="instance('result')/root/item">
+                    <value ref="name"/>
+                    <label ref="label"/>
+                </itemset>
+            </select1>
+            <select1 ref="/data/CATT/absent_reason">
+                <label>Cause de l'absence</label>
+                <itemset nodeset="instance('absent_reason')/root/item">
+                    <value ref="name"/>
+                    <label ref="label"/>
+                </itemset>
+            </select1>
+        </group>
+        <group appearance="field-list" ref="/data/quality_control_group">
+            <label>Contrôle Qualité</label>
+            <upload mediatype="image/*" appearance="new" ref="/data/quality_control_group/rdt_control_picture">
+                <label>Prenez SVP une photo du test CATT</label>
+            </upload>
+        </group>
+    </h:body>
+</h:html>

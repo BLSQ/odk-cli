@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Select functions</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="functions_selects" version="2026120302">
+          <fruits/>
+          <count/>
+          <has_pear/>
+          <has_plum/>
+          <second/>
+          <second_label/>
+          <labels/>
+        </data>
+      </instance>
+      <bind nodeset="/data/fruits" type="string"/>
+      <bind nodeset="/data/count" type="int" calculate="count-selected(/data/fruits)"/>
+      <bind nodeset="/data/has_pear" type="string" calculate="selected(/data/fruits, 'pear')"/>
+      <bind nodeset="/data/has_plum" type="string" calculate="selected(/data/fruits, 'plum')"/>
+      <bind nodeset="/data/second" type="string" calculate="selected-at(/data/fruits, 1)"/>
+      <bind nodeset="/data/second_label" type="string" calculate="jr:choice-name(selected-at(/data/fruits, 1), '/data/fruits')"/>
+      <bind nodeset="/data/labels" type="string" calculate="join(', ', jr:choice-name(selected-at(/data/fruits, 0), '/data/fruits'), jr:choice-name(selected-at(/data/fruits, 1), '/data/fruits'))"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select ref="/data/fruits"><label>Fruits</label>
+      <item><label>Pomme</label><value>apple</value></item>
+      <item><label>Poire</label><value>pear</value></item>
+      <item><label>Prune</label><value>plum</value></item>
+    </select>
+  </h:body>
+</h:html>

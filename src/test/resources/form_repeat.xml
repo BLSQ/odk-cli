@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Repeat: children</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="children_form" version="2026120301">
+          <count/>
+          <child jr:template="">
+            <name/>
+            <age/>
+          </child>
+          <child>
+            <name/>
+            <age/>
+          </child>
+        </data>
+      </instance>
+      <bind nodeset="/data/count" type="int" calculate="count(/data/child)"/>
+      <bind nodeset="/data/child/name" type="string"/>
+      <bind nodeset="/data/child/age" type="int"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/child">
+      <label>Child</label>
+      <repeat nodeset="/data/child">
+        <input ref="/data/child/name"><label>Name</label></input>
+        <input ref="/data/child/age"><label>Age</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

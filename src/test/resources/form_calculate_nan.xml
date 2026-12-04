@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Calculates on empty answers and divisions by zero, typed as pyxform writes them</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="stock_count" version="2026120301">
+          <received/>
+          <consumed/>
+          <ratio/>
+          <ratio_decimal/>
+          <total_int/>
+          <total_guarded/>
+        </data>
+      </instance>
+      <bind nodeset="/data/received" type="int"/>
+      <bind nodeset="/data/consumed" type="int"/>
+      <bind nodeset="/data/ratio" type="string" calculate="/data/consumed div /data/received"/>
+      <bind nodeset="/data/ratio_decimal" type="decimal" calculate="/data/consumed div /data/received"/>
+      <bind nodeset="/data/total_int" type="int" calculate="/data/received + /data/consumed"/>
+      <bind nodeset="/data/total_guarded" type="int" calculate="coalesce(/data/received, 0) + coalesce(/data/consumed, 0)"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/received"><label>Reçu</label></input>
+    <input ref="/data/consumed"><label>Consommé</label></input>
+  </h:body>
+</h:html>

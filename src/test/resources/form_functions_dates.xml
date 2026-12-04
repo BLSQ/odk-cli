@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Date and time functions</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="functions_dates" version="2026120302">
+          <day/>
+          <moment/>
+          <hour/>
+          <next_day/>
+          <days/>
+          <difference/>
+          <formatted/>
+          <named/>
+          <time_of/>
+          <decimal_time/>
+          <moment_date/>
+          <today_shape/>
+          <now_shape/>
+          <now_as_text/>
+          <now_after_today/>
+        </data>
+      </instance>
+      <bind nodeset="/data/day" type="date"/>
+      <bind nodeset="/data/moment" type="dateTime"/>
+      <bind nodeset="/data/hour" type="time"/>
+      <bind nodeset="/data/next_day" type="date" calculate="date(/data/day + 1)"/>
+      <bind nodeset="/data/days" type="int" calculate="decimal-date-time(/data/day)"/>
+      <bind nodeset="/data/difference" type="int" calculate="date('2026-03-01') - date('2026-02-01')"/>
+      <bind nodeset="/data/formatted" type="string" calculate="format-date(/data/day, '%Y/%m/%d')"/>
+      <bind nodeset="/data/named" type="string" calculate="format-date(/data/day, '%a %e %b %Y')"/>
+      <bind nodeset="/data/time_of" type="string" calculate="format-date-time(/data/moment, '%H:%M')"/>
+      <bind nodeset="/data/decimal_time" type="decimal" calculate="decimal-time(/data/hour)"/>
+      <bind nodeset="/data/moment_date" type="date" calculate="date(/data/moment)"/>
+      <bind nodeset="/data/today_shape" type="string" calculate="regex(string(today()), '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')"/>
+      <bind nodeset="/data/now_shape" type="string" calculate="regex(format-date-time(now(), '%Y-%m-%dT%H:%M:%S'), '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$')"/>
+      <bind nodeset="/data/now_as_text" type="string" calculate="string(now()) = string(today())"/>
+      <bind nodeset="/data/now_after_today" type="string" calculate="decimal-date-time(now()) &gt;= decimal-date-time(today())"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/day"><label>Jour</label></input>
+    <input ref="/data/moment"><label>Moment</label></input>
+    <input ref="/data/hour"><label>Heure</label></input>
+  </h:body>
+</h:html>

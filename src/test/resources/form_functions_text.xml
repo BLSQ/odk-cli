@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Text functions</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="functions_text" version="2026120302">
+          <name/>
+          <code/>
+          <concat/>
+          <join/>
+          <substr/>
+          <before/>
+          <after/>
+          <translate/>
+          <length/>
+          <normalized/>
+          <contains/>
+          <starts/>
+          <ends/>
+          <regex_ok/>
+          <regex_accent/>
+          <from_string/>
+          <sha256/>
+          <sha1/>
+          <sha384/>
+          <sha512/>
+          <md5/>
+          <base64/>
+          <uuid_shape/>
+          <uuid_length/>
+        </data>
+      </instance>
+      <bind nodeset="/data/name" type="string"/>
+      <bind nodeset="/data/code" type="string"/>
+      <bind nodeset="/data/concat" type="string" calculate="concat(/data/name, ' / ', /data/code)"/>
+      <bind nodeset="/data/join" type="string" calculate="join(' ', /data/name, /data/code)"/>
+      <bind nodeset="/data/substr" type="string" calculate="substr(/data/name, 0, 3)"/>
+      <bind nodeset="/data/before" type="string" calculate="substring-before(/data/code, '-')"/>
+      <bind nodeset="/data/after" type="string" calculate="substring-after(/data/code, '-')"/>
+      <bind nodeset="/data/translate" type="string" calculate="translate(/data/code, '-be', '_BE')"/>
+      <bind nodeset="/data/length" type="int" calculate="string-length(/data/name)"/>
+      <bind nodeset="/data/normalized" type="string" calculate="normalize-space('  a   b ')"/>
+      <bind nodeset="/data/contains" type="string" calculate="contains(/data/name, 'è')"/>
+      <bind nodeset="/data/starts" type="string" calculate="starts-with(/data/code, 'be')"/>
+      <bind nodeset="/data/ends" type="string" calculate="ends-with(/data/code, '01')"/>
+      <bind nodeset="/data/regex_ok" type="string" calculate="regex(/data/code, '^[a-z]{2}-[0-9]{2}$')"/>
+      <bind nodeset="/data/regex_accent" type="string" calculate="regex(/data/name, '^Li[èe]ge$')"/>
+      <bind nodeset="/data/from_string" type="string" calculate="boolean-from-string('1')"/>
+      <bind nodeset="/data/sha256" type="string" calculate="digest(/data/name, 'SHA-256', 'hex')"/>
+      <bind nodeset="/data/sha1" type="string" calculate="digest(/data/name, 'SHA-1', 'hex')"/>
+      <bind nodeset="/data/sha384" type="string" calculate="digest(/data/name, 'SHA-384', 'hex')"/>
+      <bind nodeset="/data/sha512" type="string" calculate="digest(/data/name, 'SHA-512')"/>
+      <bind nodeset="/data/md5" type="string" calculate="digest(/data/name, 'MD5')"/>
+      <bind nodeset="/data/base64" type="string" calculate="base64-decode('TGnDqGdl')"/>
+      <bind nodeset="/data/uuid_shape" type="string" calculate="regex(uuid(), '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')"/>
+      <bind nodeset="/data/uuid_length" type="int" calculate="string-length(uuid(10))"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/name"><label>Nom</label></input>
+    <input ref="/data/code"><label>Code</label></input>
+  </h:body>
+</h:html>

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Selects: a choice name with a space (allowed in a select_one only), several choices</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="symptoms_form" version="2026120301">
+          <facility/>
+          <symptoms/>
+        </data>
+      </instance>
+      <bind nodeset="/data/facility" type="string"/>
+      <bind nodeset="/data/symptoms" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/facility">
+      <label>Facility</label>
+      <item><label>Health centre</label><value>health centre</value></item>
+      <item><label>Hospital</label><value>hospital</value></item>
+    </select1>
+    <select ref="/data/symptoms">
+      <label>Symptoms</label>
+      <item><label>Fever</label><value>fever</value></item>
+      <item><label>Cough</label><value>cough</value></item>
+    </select>
+  </h:body>
+</h:html>

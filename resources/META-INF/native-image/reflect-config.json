@@ -1,0 +1,221 @@
+[
+{
+  "name":"com.beust.jcommander.converters.StringConverter",
+  "queryAllDeclaredConstructors":true,
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"com.beust.jcommander.validators.NoValidator",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"com.beust.jcommander.validators.NoValueValidator",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"com.bluesquare.iaso.Args",
+  "allDeclaredFields":true,
+  "queryAllDeclaredMethods":true
+},
+{
+  "name":"com.bluesquare.iaso.WholeValue",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"com.bluesquare.iaso.EditArgs",
+  "allDeclaredFields":true,
+  "queryAllDeclaredMethods":true
+},
+{
+  "name":"com.beust.jcommander.converters.BooleanConverter",
+  "methods":[{"name":"<init>","parameterTypes":["java.lang.String"] }]
+},
+{
+  "name":"sun.security.x509.X509CertImpl"
+},
+{
+  "name":"com.sun.org.apache.xerces.internal.jaxp.DocumentBuilderFactoryImpl",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"java.lang.String",
+  "allDeclaredFields":true
+},
+{
+  "name":"java.util.concurrent.atomic.AtomicReference",
+  "fields":[{"name":"value"}]
+},
+{
+  "name":"org.javarosa.core.model.FormDef",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.GroupDef",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.QuestionDef",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.SubmissionProfile",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.actions.SetValueAction",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.BooleanData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.DateData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.DateTimeData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.DecimalData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.GeoPointData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.GeoShapeData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.GeoTraceData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.IntegerData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.LongData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.MultiPointerAnswerData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.PointerAnswerData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.SelectMultiData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.SelectOneData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.StringData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.TimeData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.UncastData",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.data.helper.BasicDataPointer",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.model.instance.FormInstance",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.services.locale.ResourceFileDataSource",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.core.services.locale.TableLocaleSource",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.model.xform.XPathReference",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.XPathConditional",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathArithExpr",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathBoolExpr",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathCmpExpr",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathEqExpr",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathFilterExpr",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathFuncExpr",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathNumNegExpr",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathNumericLiteral",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathPathExpr",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathStringLiteral",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathUnionExpr",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.javarosa.xpath.expr.XPathVariableReference",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+    "name":"org.opendatakit.validate.Args",
+    "allDeclaredFields":true,
+    "queryAllDeclaredMethods":true
+},
+{
+  "name":"org.kxml2.io.KXmlParser",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.kxml2.io.KXmlSerializer",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+},
+{
+  "name":"org.opendatakit.validate.StubSetGeopointAction",
+  "methods":[{"name":"<init>","parameterTypes":[] }]
+}
+]

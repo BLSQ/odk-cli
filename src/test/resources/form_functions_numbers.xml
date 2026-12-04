@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Number functions</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="functions_numbers" version="2026120302">
+          <a/>
+          <b/>
+          <round_digits/>
+          <round_half/>
+          <round_half_negative/>
+          <int_negative/>
+          <int_positive/>
+          <abs/>
+          <pow/>
+          <sqrt/>
+          <exp_log/>
+          <pi/>
+          <trigonometry/>
+          <max/>
+          <min/>
+          <as_text/>
+          <third/>
+          <large/>
+          <parsed/>
+          <comma/>
+          <random_range/>
+          <as_boolean_text/>
+          <random_seeded/>
+        </data>
+      </instance>
+      <instance id="fruits">
+        <root>
+          <item><name>apple</name></item>
+          <item><name>pear</name></item>
+          <item><name>cherry</name></item>
+          <item><name>plum</name></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/a" type="decimal"/>
+      <bind nodeset="/data/b" type="int"/>
+      <bind nodeset="/data/round_digits" type="decimal" calculate="round(2.567, 2)"/>
+      <bind nodeset="/data/round_half" type="int" calculate="round(/data/a)"/>
+      <bind nodeset="/data/round_half_negative" type="int" calculate="round(-2.5)"/>
+      <bind nodeset="/data/int_negative" type="int" calculate="int(/data/b div 2)"/>
+      <bind nodeset="/data/int_positive" type="int" calculate="int(/data/a)"/>
+      <bind nodeset="/data/abs" type="int" calculate="abs(/data/b)"/>
+      <bind nodeset="/data/pow" type="int" calculate="pow(2, 10)"/>
+      <bind nodeset="/data/sqrt" type="decimal" calculate="sqrt(16)"/>
+      <bind nodeset="/data/exp_log" type="decimal" calculate="exp(0) + log(1) + log10(1000)"/>
+      <bind nodeset="/data/pi" type="decimal" calculate="round(pi(), 4)"/>
+      <bind nodeset="/data/trigonometry" type="decimal" calculate="round(atan2(1, 1), 4) + sin(0) + cos(0)"/>
+      <bind nodeset="/data/max" type="int" calculate="max(2, /data/b, 5)"/>
+      <bind nodeset="/data/min" type="int" calculate="min(2, /data/b, 5)"/>
+      <bind nodeset="/data/as_text" type="string" calculate="string(/data/a * 2)"/>
+      <bind nodeset="/data/third" type="string" calculate="string(1 div 3)"/>
+      <bind nodeset="/data/large" type="string" calculate="string(10000000000 * 10)"/>
+      <bind nodeset="/data/parsed" type="decimal" calculate="number('1.5') + 1"/>
+      <bind nodeset="/data/comma" type="string" calculate="string(number('1,5'))"/>
+      <bind nodeset="/data/random_range" type="string" calculate="random() &gt;= 0 and random() &lt; 1"/>
+      <bind nodeset="/data/as_boolean_text" type="string" calculate="string(true())"/>
+      <bind nodeset="/data/random_seeded" type="string" calculate="join(' ', randomize(instance('fruits')/root/item/name, 42))"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/a"><label>A</label></input>
+    <input ref="/data/b"><label>B</label></input>
+  </h:body>
+</h:html>

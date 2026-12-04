@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Relevance: a group shown by an answer, required as an expression, a repeat counted by an answer</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="household_visit" version="2026120301">
+          <has_children/>
+          <children>
+            <child_count/>
+            <youngest_age/>
+          </children>
+          <sex/>
+          <pregnant/>
+          <beds/>
+          <bed jr:template="">
+            <size/>
+          </bed>
+        </data>
+      </instance>
+      <bind nodeset="/data/has_children" type="string" required="true()" jr:requiredMsg="Dites s'il y a des enfants"/>
+      <bind nodeset="/data/children" relevant="/data/has_children = 'yes'"/>
+      <bind nodeset="/data/children/child_count" type="int"/>
+      <bind nodeset="/data/children/youngest_age" type="int" required="true()"/>
+      <bind nodeset="/data/sex" type="string"/>
+      <bind nodeset="/data/pregnant" type="string" required="/data/sex = 'female'"/>
+      <bind nodeset="/data/beds" type="int"/>
+      <bind nodeset="/data/bed/size" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/has_children">
+      <label>Des enfants ?</label>
+      <item><label>Oui</label><value>yes</value></item>
+      <item><label>Non</label><value>no</value></item>
+    </select1>
+    <group ref="/data/children">
+      <label>Enfants</label>
+      <input ref="/data/children/child_count"><label>Combien ?</label></input>
+      <input ref="/data/children/youngest_age"><label>Âge du plus jeune</label></input>
+    </group>
+    <select1 ref="/data/sex">
+      <label>Sexe</label>
+      <item><label>Femme</label><value>female</value></item>
+      <item><label>Homme</label><value>male</value></item>
+    </select1>
+    <select1 ref="/data/pregnant">
+      <label>Enceinte ?</label>
+      <item><label>Oui</label><value>yes</value></item>
+      <item><label>Non</label><value>no</value></item>
+    </select1>
+    <input ref="/data/beds"><label>Lits</label></input>
+    <group ref="/data/bed">
+      <label>Lit</label>
+      <repeat nodeset="/data/bed" jr:count="/data/beds">
+        <input ref="/data/bed/size"><label>Taille</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

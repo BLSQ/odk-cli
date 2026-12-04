@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Geo functions</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="functions_geo" version="2026120302">
+          <point/>
+          <trace/>
+          <shape/>
+          <latitude/>
+          <longitude/>
+          <trace_length/>
+          <shape_area/>
+          <shape_perimeter/>
+          <between_points/>
+        </data>
+      </instance>
+      <bind nodeset="/data/point" type="geopoint"/>
+      <bind nodeset="/data/trace" type="geotrace"/>
+      <bind nodeset="/data/shape" type="geoshape"/>
+      <bind nodeset="/data/latitude" type="decimal" calculate="selected-at(/data/point, 0)"/>
+      <bind nodeset="/data/longitude" type="decimal" calculate="selected-at(/data/point, 1)"/>
+      <bind nodeset="/data/trace_length" type="decimal" calculate="round(distance(/data/trace), 1)"/>
+      <bind nodeset="/data/shape_area" type="decimal" calculate="round(area(/data/shape), 0)"/>
+      <bind nodeset="/data/shape_perimeter" type="decimal" calculate="round(distance(/data/shape), 1)"/>
+      <bind nodeset="/data/between_points" type="decimal" calculate="round(distance(/data/point, '50.001 4.0 0 0'), 1)"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/point"><label>Point</label></input>
+    <input ref="/data/trace"><label>Trace</label></input>
+    <input ref="/data/shape"><label>Forme</label></input>
+  </h:body>
+</h:html>

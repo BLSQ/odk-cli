@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms" xmlns:orx="http://openrosa.org/xforms">
+  <h:head>
+    <h:title>Household visit</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="household_visit" version="1">
+          <head_name/>
+          <adults/>
+          <children/>
+          <total/>
+          <has_bednet/>
+          <bednets/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/head_name" type="string" required="true()"/>
+      <bind nodeset="/data/adults" type="int" required="true()" constraint=". &gt; 0" jr:constraintMsg="At least one adult"/>
+      <bind nodeset="/data/children" type="int" constraint=". &gt;= 0"/>
+      <bind nodeset="/data/total" type="int" calculate="/data/adults + coalesce(/data/children, 0)"/>
+      <bind nodeset="/data/has_bednet" type="string"/>
+      <bind nodeset="/data/bednets" type="int" relevant="/data/has_bednet = 'yes'" constraint=". &lt;= /data/total" jr:constraintMsg="More bednets than people"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/head_name"><label>Head of household</label></input>
+    <input ref="/data/adults"><label>Adults</label></input>
+    <input ref="/data/children"><label>Children</label></input>
+    <select1 ref="/data/has_bednet">
+      <label>Bednet in the household?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <input ref="/data/bednets"><label>How many bednets?</label></input>
+  </h:body>
+</h:html>

@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Repeat in a repeat, each shown by a choice: the vaccines of each child</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="children_vaccines_shown" version="2026120301">
+          <has_children/>
+          <child jr:template="">
+            <name/>
+            <vaccinated/>
+            <vaccine jr:template="">
+              <name/>
+            </vaccine>
+          </child>
+          <child>
+            <name/>
+            <vaccinated/>
+            <vaccine>
+              <name/>
+            </vaccine>
+          </child>
+        </data>
+      </instance>
+      <bind nodeset="/data/has_children" type="string"/>
+      <bind nodeset="/data/child" relevant="/data/has_children = 'yes'"/>
+      <bind nodeset="/data/child/name" type="string"/>
+      <bind nodeset="/data/child/vaccinated" type="string"/>
+      <bind nodeset="/data/child/vaccine" relevant="../vaccinated = 'yes'"/>
+      <bind nodeset="/data/child/vaccine/name" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/has_children">
+      <label>Children?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <group ref="/data/child">
+      <label>Child</label>
+      <repeat nodeset="/data/child">
+        <input ref="/data/child/name"><label>Name</label></input>
+        <select1 ref="/data/child/vaccinated">
+          <label>Vaccinated?</label>
+          <item><label>Yes</label><value>yes</value></item>
+          <item><label>No</label><value>no</value></item>
+        </select1>
+        <group ref="/data/child/vaccine">
+          <label>Vaccine</label>
+          <repeat nodeset="/data/child/vaccine">
+            <input ref="/data/child/vaccine/name"><label>Vaccine</label></input>
+          </repeat>
+        </group>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

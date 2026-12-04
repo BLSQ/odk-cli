@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Choices as recent pyxform writes them: lists in secondary instances, a cascade, a list from a CSV</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="facility_report" version="2026120301">
+          <region/>
+          <district/>
+          <symptoms/>
+          <facility/>
+        </data>
+      </instance>
+      <instance id="regions">
+        <root>
+          <item><name>wallonia</name><label>Wallonie</label></item>
+          <item><name>flanders</name><label>Flandre</label></item>
+        </root>
+      </instance>
+      <instance id="districts">
+        <root>
+          <item><name>liege</name><label>Liège</label><region>wallonia</region></item>
+          <item><name>namur</name><label>Namur</label><region>wallonia</region></item>
+          <item><name>ghent</name><label>Gand</label><region>flanders</region></item>
+        </root>
+      </instance>
+      <instance id="symptoms">
+        <root>
+          <item><name>fever</name><label>Fièvre</label></item>
+          <item><name>cough</name><label>Toux</label></item>
+        </root>
+      </instance>
+      <instance id="facilities" src="jr://file-csv/facilities.csv"/>
+      <bind nodeset="/data/region" type="string"/>
+      <bind nodeset="/data/district" type="string"/>
+      <bind nodeset="/data/symptoms" type="string"/>
+      <bind nodeset="/data/facility" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/region">
+      <label>Région</label>
+      <itemset nodeset="instance('regions')/root/item"><value ref="name"/><label ref="label"/></itemset>
+    </select1>
+    <select1 ref="/data/district">
+      <label>District</label>
+      <itemset nodeset="instance('districts')/root/item[region= current()/../region ]"><value ref="name"/><label ref="label"/></itemset>
+    </select1>
+    <select ref="/data/symptoms">
+      <label>Symptômes</label>
+      <itemset nodeset="instance('symptoms')/root/item"><value ref="name"/><label ref="label"/></itemset>
+    </select>
+    <select1 ref="/data/facility">
+      <label>Formation sanitaire</label>
+      <itemset nodeset="instance('facilities')/root/item"><value ref="name"/><label ref="label"/></itemset>
+    </select1>
+  </h:body>
+</h:html>

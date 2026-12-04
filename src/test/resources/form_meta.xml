@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Meta: preloads, once(), instanceName, instanceID</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="patient_visit" version="2026120301">
+          <start/>
+          <end/>
+          <today/>
+          <deviceid/>
+          <username/>
+          <name/>
+          <visit_code/>
+          <meta>
+            <instanceID/>
+            <instanceName/>
+          </meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/start" type="dateTime" jr:preload="timestamp" jr:preloadParams="start"/>
+      <bind nodeset="/data/end" type="dateTime" jr:preload="timestamp" jr:preloadParams="end"/>
+      <bind nodeset="/data/today" type="date" jr:preload="date" jr:preloadParams="today"/>
+      <bind nodeset="/data/deviceid" type="string" jr:preload="property" jr:preloadParams="deviceid"/>
+      <bind nodeset="/data/username" type="string" jr:preload="property" jr:preloadParams="username"/>
+      <bind nodeset="/data/name" type="string"/>
+      <bind nodeset="/data/visit_code" type="string" calculate="once(if(/data/name = '', '', concat('V-', /data/name)))"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+      <bind nodeset="/data/meta/instanceName" type="string" calculate="concat('Visite de ', /data/name)"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/name"><label>Nom</label></input>
+  </h:body>
+</h:html>

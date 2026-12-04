@@ -1,0 +1,337 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:jr="http://openrosa.org/javarosa" xmlns:orx="http://openrosa.org/xforms" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Excel Input</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <None id="hiv_program_excel_validation">
+          <n/>
+          <region/>
+          <district/>
+          <code_ets/>
+          <sites/>
+          <period/>
+          <identifier_code/>
+          <sexe/>
+          <age/>
+          <weight/>
+          <new_inclusion/>
+          <transfer_in/>
+          <back_to_care/>
+          <tb_vih/>
+          <type_vih/>
+          <treatment_line/>
+          <last_dispensiation_date/>
+          <number_of_days_given/>
+          <regimen/>
+          <stable/>
+          <transfer_out/>
+          <death/>
+          <art_stop/>
+          <served_elsewhere/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </None>
+      </instance>
+      <instance id="genre">
+        <root>
+          <item>
+            <name>m</name>
+            <label>Masculin</label>
+            <alias>male</alias>
+          </item>
+          <item>
+            <name>f</name>
+            <label>Féminin</label>
+            <alias>female</alias>
+          </item>
+        </root>
+      </instance>
+      <instance id="yes_no">
+        <root>
+          <item>
+            <name>0</name>
+            <label>oui</label>
+            <alias>oui</alias>
+          </item>
+          <item>
+            <name>1</name>
+            <label>non</label>
+            <alias>non</alias>
+          </item>
+        </root>
+      </instance>
+      <instance id="typevih">
+        <root>
+          <item>
+            <name>1</name>
+            <label>VIH 1</label>
+            <alias>VIH1</alias>
+          </item>
+          <item>
+            <name>2</name>
+            <label>VIH 2</label>
+            <alias>VIH2</alias>
+          </item>
+          <item>
+            <name>12</name>
+            <label>VIH 1 + VIH 2</label>
+            <alias>VIH12</alias>
+          </item>
+        </root>
+      </instance>
+      <instance id="lignethera">
+        <root>
+          <item>
+            <name>1</name>
+            <label>Ligne 1</label>
+          </item>
+          <item>
+            <name>2</name>
+            <label>Ligne 2</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="jourdisp">
+        <root>
+          <item>
+            <name>30</name>
+            <label>30</label>
+          </item>
+          <item>
+            <name>60</name>
+            <label>60</label>
+          </item>
+          <item>
+            <name>90</name>
+            <label>90</label>
+          </item>
+          <item>
+            <name>180</name>
+            <label>180</label>
+          </item>
+        </root>
+      </instance>
+      <instance id="regime">
+        <root>
+          <item>
+            <name>ABC/3TC/ATV-r</name>
+            <label>ABC/3TC/ATV-r</label>
+          </item>
+          <item>
+            <name>ABC/3TC/DTG</name>
+            <label>ABC/3TC/DTG</label>
+          </item>
+          <item>
+            <name>ABC/3TC/EFV</name>
+            <label>ABC/3TC/EFV</label>
+          </item>
+          <item>
+            <name>ABC/3TC/LPV-r</name>
+            <label>ABC/3TC/LPV-r</label>
+          </item>
+          <item>
+            <name>ABC/3TC/NVP</name>
+            <label>ABC/3TC/NVP</label>
+          </item>
+          <item>
+            <name>AZT/3TC/ABC</name>
+            <label>AZT/3TC/ABC</label>
+          </item>
+          <item>
+            <name>AZT/3TC/ATV-r</name>
+            <label>AZT/3TC/ATV-r</label>
+          </item>
+          <item>
+            <name>AZT/3TC/DTG</name>
+            <label>AZT/3TC/DTG</label>
+          </item>
+          <item>
+            <name>AZT/3TC/EFV</name>
+            <label>AZT/3TC/EFV</label>
+          </item>
+          <item>
+            <name>AZT/3TC/LPV-r</name>
+            <label>AZT/3TC/LPV-r</label>
+          </item>
+          <item>
+            <name>AZT/3TC/TDF</name>
+            <label>AZT/3TC/TDF</label>
+          </item>
+          <item>
+            <name>TDF/3TC/ATV-r</name>
+            <label>TDF/3TC/ATV-r</label>
+          </item>
+          <item>
+            <name>TDF/3TC/DTG</name>
+            <label>TDF/3TC/DTG</label>
+          </item>
+          <item>
+            <name>TDF/3TC/EFV</name>
+            <label>TDF/3TC/EFV</label>
+          </item>
+          <item>
+            <name>TDF/3TC/LPV-r</name>
+            <label>TDF/3TC/LPV-r</label>
+          </item>
+        </root>
+      </instance>
+      <bind nodeset="/None/n" type="int"/>
+      <bind nodeset="/None/region" type="string"/>
+      <bind nodeset="/None/district" type="string"/>
+      <bind nodeset="/None/code_ets" type="string" constraint="regex(.,'^([0-9]{5})$')"/>
+      <bind nodeset="/None/sites" type="string"/>
+      <bind nodeset="/None/period" type="string" constraint="regex(.,'^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-\d{2}$')"/>
+      <bind nodeset="/None/identifier_code" type="string" required="true()"/>
+      <bind nodeset="/None/sexe" type="string" required="true()"/>
+      <bind nodeset="/None/age" type="int" constraint=".&gt;=0 and .&lt;120"/>
+      <bind nodeset="/None/weight" type="decimal" constraint=".&gt;=0 and .&lt;200"/>
+      <bind nodeset="/None/new_inclusion" type="string"/>
+      <bind nodeset="/None/transfer_in" type="string"/>
+      <bind nodeset="/None/back_to_care" type="string"/>
+      <bind nodeset="/None/tb_vih" type="string"/>
+      <bind nodeset="/None/type_vih" type="string"/>
+      <bind nodeset="/None/treatment_line" type="string"/>
+      <bind nodeset="/None/last_dispensiation_date" type="date"/>
+      <bind nodeset="/None/number_of_days_given" type="string"/>
+      <bind nodeset="/None/regimen" type="string"/>
+      <bind nodeset="/None/stable" type="string"/>
+      <bind nodeset="/None/transfer_out" type="string"/>
+      <bind nodeset="/None/death" type="string"/>
+      <bind nodeset="/None/art_stop" type="string"/>
+      <bind nodeset="/None/served_elsewhere" type="string"/>
+      <bind nodeset="/None/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/None/n">
+      <label>N°</label>
+    </input>
+    <input ref="/None/region">
+      <label>REGION</label>
+    </input>
+    <input ref="/None/district">
+      <label>DISTRICT</label>
+    </input>
+    <input ref="/None/code_ets">
+      <label>CODE ETS</label>
+    </input>
+    <input ref="/None/sites">
+      <label>SITES</label>
+    </input>
+    <input ref="/None/period">
+      <label>Periode</label>
+    </input>
+    <input ref="/None/identifier_code">
+      <label>CODE IDENTIFIANT</label>
+    </input>
+    <select1 ref="/None/sexe">
+      <label>SEXE</label>
+      <itemset nodeset="instance('genre')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <input ref="/None/age">
+      <label>AGE</label>
+    </input>
+    <input ref="/None/weight">
+      <label>POIDS</label>
+    </input>
+    <select1 ref="/None/new_inclusion">
+      <label>Nouvelle inclusion</label>
+      <itemset nodeset="instance('yes_no')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/transfer_in">
+      <label>Transfert-In</label>
+      <itemset nodeset="instance('yes_no')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/back_to_care">
+      <label>Retour dans les soins</label>
+      <itemset nodeset="instance('yes_no')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/tb_vih">
+      <label>TB / VIH</label>
+      <itemset nodeset="instance('yes_no')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/type_vih">
+      <label>Type de VIH</label>
+      <itemset nodeset="instance('typevih')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/treatment_line">
+      <label>Ligne thérapeutique</label>
+      <itemset nodeset="instance('lignethera')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <input ref="/None/last_dispensiation_date">
+      <label>Date de la dernière dispensation</label>
+    </input>
+    <select1 ref="/None/number_of_days_given">
+      <label>Nombre de jours dispensés</label>
+      <itemset nodeset="instance('jourdisp')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/regimen">
+      <label>REGIME</label>
+      <itemset nodeset="instance('regime')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/stable">
+      <label>STABLE</label>
+      <itemset nodeset="instance('yes_no')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/transfer_out">
+      <label>Transfert Out</label>
+      <itemset nodeset="instance('yes_no')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/death">
+      <label>Décès</label>
+      <itemset nodeset="instance('yes_no')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/art_stop">
+      <label>Arrêt TARV</label>
+      <itemset nodeset="instance('yes_no')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+    <select1 ref="/None/served_elsewhere">
+      <label>Servi ailleurs</label>
+      <itemset nodeset="instance('yes_no')/root/item">
+        <value ref="name"/>
+        <label ref="label"/>
+      </itemset>
+    </select1>
+  </h:body>
+</h:html>

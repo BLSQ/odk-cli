@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Repeat shown by a choice</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="children_if_any" version="2026120301">
+          <has_children/>
+          <child jr:template="">
+            <name/>
+          </child>
+          <child>
+            <name/>
+          </child>
+        </data>
+      </instance>
+      <bind nodeset="/data/has_children" type="string"/>
+      <bind nodeset="/data/child" relevant="/data/has_children = 'yes'"/>
+      <bind nodeset="/data/child/name" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/has_children">
+      <label>Children?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <group ref="/data/child">
+      <label>Child</label>
+      <repeat nodeset="/data/child">
+        <input ref="/data/child/name"><label>Name</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

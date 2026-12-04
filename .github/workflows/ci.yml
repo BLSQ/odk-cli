@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # the tests, checkstyle and the minimum coverage, on the JVM
+  jvm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4.4.0
+      - run: ./gradlew check --console=plain
+      - if: failure()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: jvm-reports
+          path: build/reports
+
+  # the command line and InstanceEditor cases (MainTest, InstanceEditor*Test) against the native binary, built as `scripts/release.py build` does:
+  # what IASO runs, and what the JVM tests can't see (native-image reflection config...)
+  native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Build the native binary (Dockerfile)
+        run: |
+          docker build --platform linux/amd64 -t odk_cli .
+          container=$(docker create odk_cli)
+          docker cp "$container:/usr/local/bin/odk_cli" "$RUNNER_TEMP/odk_cli"
+          docker rm "$container"
+      - uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4.4.0
+      - name: The command line and InstanceEditor cases against the native binary
+        run: ./gradlew test --console=plain --tests 'com.bluesquare.iaso.*'
+        env:
+          ODK_CLI_BINARY: ${{ runner.temp }}/odk_cli
+      - if: failure()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: native-reports
+          path: build/reports

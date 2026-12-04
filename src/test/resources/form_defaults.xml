@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Defaults: what a new submission starts with</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="visit_form" version="2026120301">
+          <start/>
+          <visit_date/>
+          <greeting>hello</greeting>
+          <age/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/start" type="dateTime" jr:preload="timestamp" jr:preloadParams="start"/>
+      <bind nodeset="/data/visit_date" type="date"/>
+      <bind nodeset="/data/greeting" type="string"/>
+      <bind nodeset="/data/age" type="int" required="true()"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+      <setvalue event="odk-instance-first-load" ref="/data/visit_date" value="today()"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/visit_date"><label>Visit date</label></input>
+    <input ref="/data/greeting"><label>Greeting</label></input>
+    <input ref="/data/age"><label>Age</label></input>
+  </h:body>
+</h:html>

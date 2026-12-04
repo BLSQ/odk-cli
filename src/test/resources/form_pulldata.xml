@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Lookup</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="country_lookup" version="2026120301">
+          <code/>
+          <country/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </data>
+      </instance>
+      <instance id="countries" src="jr://file-csv/countries.csv"/>
+      <bind nodeset="/data/code" type="string"/>
+      <bind nodeset="/data/country" type="string" calculate="pulldata('countries', 'name', 'code', /data/code)"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/code"><label>Code</label></input>
+  </h:body>
+</h:html>
