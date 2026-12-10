@@ -189,7 +189,31 @@ class InstanceEditorRepeatsTest(case: Case) : EditorCaseTest(case) {
                 """{"room[2]/beds": "2", "room[2]/bed[2]/size": "small"}""",
                 expected = rooms(listOf("small"), listOf("large", "small")),
             ),
+
+            // ---------- odk-new-repeat actions: run for each instance added ----------
+            Case(
+                "new: odk-new-repeat actions run for each instance added; an absolute path is its own instance's",
+                "form_repeat_new_event.xml", NEW, """{"visit/place": "Namur", "visit[2]/place": "Liege"}""",
+                expected = VISITS.format("Namur", "Liege"),
+            ),
+            Case(
+                "edit: for the instance added only, the saved ones kept",
+                "form_repeat_new_event.xml",
+                """<data id="visits_numbered" version="2026121001">
+                     <visit><number>7</number><seen>1</seen><place>Namur</place></visit>
+                   </data>""",
+                """{"visit[2]/place": "Liege"}""",
+                expected = VISITS.format("Namur", "Liege").replace("<number>1</number>", "<number>7</number>"),
+            ),
         )
+
+        /**
+         * A submission of `form_repeat_new_event.xml` with two visits: numbered by position(..); count(/data/visit) is 1
+         * in each, JavaRosa (Collect's engine) reading an absolute path in a repeat as its own instance's.
+         */
+        private const val VISITS = """<data id="visits_numbered" version="2026121001">""" +
+            "<visit><number>1</number><seen>1</seen><place>%s</place></visit>" +
+            "<visit><number>2</number><seen>1</seen><place>%s</place></visit></data>"
 
         /** A submission of `form_repeat_nested_count.xml`: one room per list, its count the number of beds. */
         private fun rooms(vararg beds: List<String>): String =
