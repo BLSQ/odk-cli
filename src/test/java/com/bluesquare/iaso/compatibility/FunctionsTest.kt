@@ -15,6 +15,7 @@ import org.junit.runners.Parameterized
  * As in Collect, the same engine: a boolean saved in a text calculate is `1` / `0` (but `string(true())` is `true`),
  * `string(now())` is only the date, a large number is written as Java does (`1.0E11`), `number('1,5')` is 1.5, dates
  * are formatted in English and times in the server's time zone (UTC in IASO; Collect uses the phone's).
+ * `checklist()` counts a text answer as true, whatever it says: a `no` too (a select's `yes`/`no` must be compared).
  * What isn't supported: [UnsupportedFunctionsTest].
  */
 @RunWith(Parameterized::class)
@@ -88,7 +89,8 @@ class FunctionsTest(case: Case) : EditorCaseTest(case) {
             Case(
                 "geo: the parts of a point, distance of a trace and between points, area and perimeter of a shape",
                 "form_functions_geo.xml", NEW,
-                """{"point": "50.0 4.0 0 0", "trace": "50.0 4.0 0 0;50.001 4.0 0 0", "shape": "$SHAPE"}""",
+                """{"point": "50.0 4.0 0 0", "trace": "50.0 4.0 0 0;50.001 4.0 0 0", "shape": "$SHAPE",
+                   "centre": "50.0005 4.0005 0 0", "away": "50.01 4.0005 0 0"}""",
                 expected = submission(
                     "functions_geo",
                     // the altitude and accuracy as decimals
@@ -98,7 +100,24 @@ class FunctionsTest(case: Case) : EditorCaseTest(case) {
                     // 0.001° of latitude: 111.3 m; of longitude at 50°: 71.6 m
                     "trace_length" to "111.3", "shape_area" to "7965", "shape_perimeter" to "365.7",
                     "between_points" to "111.3",
+                    // geofence(): inside the shape or not
+                    "centre" to "50.0005 4.0005 0.0 0.0", "centre_inside" to "1",
+                    "away" to "50.01 4.0005 0.0 0.0", "away_inside" to "0",
                 ),
+            ),
+            Case(
+                "logic: not, false, boolean, checklist and weighted-checklist, count-non-empty; exp10 and the trigonometry",
+                "form_functions_logic.xml", NEW,
+                """{"a": "1", "b": "2", "c": "-1", "reply": "no", "dose/given": "1", "dose[3]/given": "3"}""",
+                expected = """<data id="functions_logic" version="2026121001">
+                                <a>1</a><b>2</b><c>-1</c><d/><reply>no</reply>
+                                <dose><given>1</given></dose><dose><given/></dose><dose><given>3</given></dose>
+                                <negation>0</negation><never>0</never><as_boolean>1</as_boolean>
+                                <empty_as_boolean>0</empty_as_boolean>
+                                <checklist>1</checklist><weighted>1</weighted>
+                                <reply_counted>1</reply_counted>
+                                <non_empty>2</non_empty><exp10>100</exp10><trigonometry>2.9025</trigonometry>
+                              </data>""",
             ),
             Case(
                 "selects: count-selected, selected, selected-at (from 0), jr:choice-name",

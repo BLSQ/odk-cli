@@ -14,6 +14,10 @@
           <shape_area/>
           <shape_perimeter/>
           <between_points/>
+          <centre/>
+          <centre_inside/>
+          <away/>
+          <away_inside/>
         </data>
       </instance>
       <bind nodeset="/data/point" type="geopoint"/>
@@ -25,11 +29,17 @@
       <bind nodeset="/data/shape_area" type="decimal" calculate="round(area(/data/shape), 0)"/>
       <bind nodeset="/data/shape_perimeter" type="decimal" calculate="round(distance(/data/shape), 1)"/>
       <bind nodeset="/data/between_points" type="decimal" calculate="round(distance(/data/point, '50.001 4.0 0 0'), 1)"/>
+      <bind nodeset="/data/centre" type="geopoint"/>
+      <bind nodeset="/data/centre_inside" type="string" calculate="geofence(/data/centre, /data/shape)"/>
+      <bind nodeset="/data/away" type="geopoint"/>
+      <bind nodeset="/data/away_inside" type="string" calculate="geofence(/data/away, /data/shape)"/>
     </model>
   </h:head>
   <h:body>
     <input ref="/data/point"><label>Point</label></input>
     <input ref="/data/trace"><label>Trace</label></input>
     <input ref="/data/shape"><label>Forme</label></input>
+    <input ref="/data/centre"><label>Centre</label></input>
+    <input ref="/data/away"><label>Away</label></input>
   </h:body>
 </h:html>
