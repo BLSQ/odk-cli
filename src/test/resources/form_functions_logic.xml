@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Logic functions</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="functions_logic" version="2026121001">
+          <a/>
+          <b/>
+          <c/>
+          <d/>
+          <reply/>
+          <dose jr:template="">
+            <given/>
+          </dose>
+          <negation/>
+          <never/>
+          <as_boolean/>
+          <empty_as_boolean/>
+          <checklist/>
+          <weighted/>
+          <reply_counted/>
+          <non_empty/>
+          <exp10/>
+          <trigonometry/>
+        </data>
+      </instance>
+      <bind nodeset="/data/a" type="int"/>
+      <bind nodeset="/data/b" type="int"/>
+      <bind nodeset="/data/c" type="int"/>
+      <bind nodeset="/data/d" type="int"/>
+      <bind nodeset="/data/reply" type="string"/>
+      <bind nodeset="/data/dose/given" type="int"/>
+      <bind nodeset="/data/negation" type="string" calculate="not(/data/a &gt; 0)"/>
+      <bind nodeset="/data/never" type="string" calculate="false()"/>
+      <bind nodeset="/data/as_boolean" type="string" calculate="boolean(/data/reply)"/>
+      <bind nodeset="/data/empty_as_boolean" type="string" calculate="boolean(/data/d)"/>
+      <bind nodeset="/data/checklist" type="string" calculate="checklist(2, 3, /data/a &gt; 0, /data/b &gt; 0, /data/c &gt; 0)"/>
+      <bind nodeset="/data/weighted" type="string" calculate="weighted-checklist(3, 4, /data/a &gt; 0, 1, /data/b &gt; 0, 2, /data/c &gt; 0, 5)"/>
+      <bind nodeset="/data/reply_counted" type="string" calculate="checklist(1, 1, /data/reply)"/>
+      <bind nodeset="/data/non_empty" type="string" calculate="count-non-empty(/data/dose/given)"/>
+      <bind nodeset="/data/exp10" type="string" calculate="exp10(2)"/>
+      <bind nodeset="/data/trigonometry" type="string" calculate="round(tan(0.5) + asin(0.5) + acos(0.5) + atan(1), 4)"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/a"><label>A</label></input>
+    <input ref="/data/b"><label>B</label></input>
+    <input ref="/data/c"><label>C</label></input>
+    <input ref="/data/d"><label>D</label></input>
+    <input ref="/data/reply"><label>Reply</label></input>
+    <group ref="/data/dose">
+      <label>Dose</label>
+      <repeat nodeset="/data/dose">
+        <input ref="/data/dose/given"><label>Given</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

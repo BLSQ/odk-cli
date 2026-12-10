@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>odk-new-repeat: each visit numbered when added</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="visits_numbered" version="2026121001">
+          <visit jr:template="">
+            <number/>
+            <seen/>
+            <place/>
+          </visit>
+        </data>
+      </instance>
+      <bind nodeset="/data/visit/number" type="int"/>
+      <bind nodeset="/data/visit/seen" type="int"/>
+      <bind nodeset="/data/visit/place" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/visit">
+      <label>Visit</label>
+      <repeat nodeset="/data/visit">
+        <setvalue event="odk-new-repeat" ref="/data/visit/number" value="position(..)"/>
+        <setvalue event="odk-new-repeat" ref="/data/visit/seen" value="count(/data/visit)"/>
+        <input ref="/data/visit/place"><label>Place</label></input>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>

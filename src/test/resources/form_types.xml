@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms" xmlns:orx="http://openrosa.org/xforms">
   <h:head>
     <h:title>Types: one question of each, as pyxform writes them</h:title>
     <model odk:xforms-version="1.0.0">
@@ -12,6 +12,11 @@
           <visited_at/>
           <location/>
           <comment/>
+          <photo/>
+          <signature/>
+          <document/>
+          <card/>
+          <consent/>
         </data>
       </instance>
       <bind nodeset="/data/count" type="int"/>
@@ -21,6 +26,11 @@
       <bind nodeset="/data/visited_at" type="dateTime"/>
       <bind nodeset="/data/location" type="geopoint"/>
       <bind nodeset="/data/comment" type="string"/>
+      <bind nodeset="/data/photo" type="binary" orx:max-pixels="1024"/>
+      <bind nodeset="/data/signature" type="binary"/>
+      <bind nodeset="/data/document" type="binary"/>
+      <bind nodeset="/data/card" type="barcode"/>
+      <bind nodeset="/data/consent" type="string"/>
     </model>
   </h:head>
   <h:body>
@@ -31,5 +41,10 @@
     <input ref="/data/visited_at"><label>Visited at (datetime)</label></input>
     <input ref="/data/location"><label>Location (geopoint)</label></input>
     <input ref="/data/comment"><label>Comment (text)</label></input>
+    <upload mediatype="image/*" ref="/data/photo"><label>Photo (image)</label></upload>
+    <upload appearance="signature" mediatype="image/*" ref="/data/signature"><label>Signature (image, signature)</label></upload>
+    <upload mediatype="application/*" ref="/data/document"><label>Document (file)</label></upload>
+    <input ref="/data/card"><label>Card (barcode)</label></input>
+    <trigger ref="/data/consent"><label>Consent (acknowledge)</label></trigger>
   </h:body>
 </h:html>

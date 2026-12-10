@@ -77,6 +77,15 @@ class UnsupportedFunctionsTest(case: CliCase) : CliCaseTest(case) {
                 "$EVALUATING${IN_CALCULATE}unsupported construct [digest(/data/name, 'SHA-3')]",
             ),
             refused(
+                "intersects() (whether a trace crosses itself): not supported", "intersects(/data/name)",
+                "$EVALUATING${IN_CALCULATE}cannot handle function 'intersects'",
+            ),
+            refused(
+                "count-non-empty() of a union (|): not supported, of a repeat's question is",
+                "count-non-empty(/data/name | /data/amount)",
+                "$EVALUATING${IN_CALCULATE}unsupported construct [count-non-empty(/data/name | /data/amount)]",
+            ),
+            refused(
                 "a number in scientific notation (1.5e3): not XPath 1.0, the form doesn't load", "1.5e3",
                 "Invalid calculate for the bind attached to \"/data/result\" : " +
                     "Couldn't understand the expression starting at this point: 1.5͎e3 in expression 1.5e3",

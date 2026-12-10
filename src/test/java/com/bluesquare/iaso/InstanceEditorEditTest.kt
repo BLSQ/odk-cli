@@ -278,6 +278,29 @@ class InstanceEditorEditTest(case: Case) : EditorCaseTest(case) {
                      <meta><instanceID>uuid:5c1e7a2b-0001</instanceID></meta>
                    </data>""",
             ),
+            Case(
+                "new: a trigger (setvalue on xforms-value-changed) sets its question when the triggering one is answered",
+                "form_value_changed.xml", NEW, """{"arrival": "2026-03-02", "departure": "2026-03-05"}""",
+                expected = STAY.format("2026-03-02", "2026-03-05", 3),
+            ),
+            Case(
+                "edit: the triggering answer changed, its question set again",
+                "form_value_changed.xml", STAY.format("2026-03-02", "2026-03-05", 3), """{"departure": "2026-03-09"}""",
+                expected = STAY.format("2026-03-02", "2026-03-09", 7),
+            ),
+            Case(
+                "edit: another answer of its value changed, not the triggering one: its question kept, as in Collect",
+                "form_value_changed.xml", STAY.format("2026-03-02", "2026-03-05", 3), """{"arrival": "2026-03-01"}""",
+                expected = STAY.format("2026-03-01", "2026-03-05", 3),
+            ),
+            Case(
+                "edit: the question a trigger sets can be answered, the trigger not run again",
+                "form_value_changed.xml", STAY.format("2026-03-02", "2026-03-05", 3), """{"nights": "2"}""",
+                expected = STAY.format("2026-03-02", "2026-03-05", 2),
+            ),
         )
+
+        private const val STAY =
+            """<data id="stay_form" version="2026121001"><arrival>%s</arrival><departure>%s</departure><nights>%d</nights></data>"""
     }
 }

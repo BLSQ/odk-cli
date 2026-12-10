@@ -222,8 +222,12 @@ check {
 pitest {
     targetClasses = ['com.bluesquare.iaso.*', 'org.opendatakit.validate.FormValidator*']
     targetTests = ['com.bluesquare.iaso.*', 'org.opendatakit.validate.*']
-    // MainTest and UnsupportedFunctionsTest (CliCaseTest) run the command line in a child JVM, which neither works under PIT nor sees its mutants
-    excludedTestClasses = ['com.bluesquare.iaso.MainTest', 'com.bluesquare.iaso.compatibility.UnsupportedFunctionsTest']
+    // MainTest, MainVersionTest and UnsupportedFunctionsTest run the command line in a child JVM, which neither works
+    // under PIT nor sees its mutants
+    excludedTestClasses = [
+        'com.bluesquare.iaso.MainTest', 'com.bluesquare.iaso.MainVersionTest',
+        'com.bluesquare.iaso.compatibility.UnsupportedFunctionsTest',
+    ]
     // Kotlin's own null checks and coroutine plumbing: mutants no test can kill
     avoidCallsTo = ['kotlin.jvm.internal', 'kotlin.ResultKt']
     jvmArgs = ['-Duser.timezone=UTC']

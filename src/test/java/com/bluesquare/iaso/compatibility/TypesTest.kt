@@ -13,7 +13,10 @@ import org.junit.runners.Parameterized
 class TypesTest(case: Case) : EditorCaseTest(case) {
 
     companion object {
-        private val QUESTIONS = listOf("count", "weight", "visit_date", "visit_time", "visited_at", "location", "comment")
+        private val QUESTIONS = listOf(
+            "count", "weight", "visit_date", "visit_time", "visited_at", "location", "comment",
+            "photo", "signature", "document", "card", "consent",
+        )
 
         /** the submission with this one answer, or none */
         private fun answered(question: String?, value: String = "") =
@@ -86,6 +89,19 @@ class TypesTest(case: Case) : EditorCaseTest(case) {
             // ---------- text ----------
             takes("comment", "42"),
             takes("comment", "2025-06-15"),
+            // ---------- image, signature, file: the file's name, the file itself sent apart ----------
+            takes("photo", "1765432100000.jpg"),
+            takes("signature", "1765432100001.png"),
+            takes("document", "report.pdf"),
+            refuses(
+                "photo", "../1765432100000.jpg", "a path, not a file name of the submission",
+                bug = "taken as is: Collect only writes the name of a file it attached",
+            ),
+            // ---------- barcode: the text scanned ----------
+            takes("card", "CARD-0001"),
+            // ---------- acknowledge: OK when ticked ----------
+            takes("consent", "OK"),
+            refuses("consent", "yes", "not OK", bug = "taken as is: Collect's acknowledge only writes OK"),
         )
     }
 }

@@ -159,6 +159,66 @@ class InstanceEditorRepeatsTest(case: Case) : EditorCaseTest(case) {
                 "form_repeat_count.xml", NEW, """{"beds": "2", "bed[3]/size": "small"}""",
                 refused = listOf("UNKNOWN_QUESTION bed[3]/size: No such question in this submission [small]"),
             ),
+
+            // ---------- with a count, in another: each inner repeat counted by its own instance ----------
+            Case(
+                "edit: each room keeps the beds its count gives, the 2nd room with fewer than its position",
+                "form_repeat_nested_count.xml", rooms(listOf("small", "large"), listOf("small")), """{}""",
+                expected = rooms(listOf("small", "large"), listOf("small")),
+            ),
+            Case(
+                "edit: two rooms of one bed each",
+                "form_repeat_nested_count.xml", rooms(listOf("small"), listOf("large")), """{}""",
+                expected = rooms(listOf("small"), listOf("large")),
+            ),
+            Case(
+                "edit: a count going down in the 1st room removes its beds beyond it",
+                "form_repeat_nested_count.xml", rooms(listOf("small", "large"), listOf("small", "large")),
+                """{"room/beds": "1"}""",
+                expected = rooms(listOf("small"), listOf("small", "large")),
+            ),
+            Case(
+                "edit: a count going down in the 2nd room removes its beds beyond it",
+                "form_repeat_nested_count.xml", rooms(listOf("small", "large"), listOf("small", "large")),
+                """{"room[2]/beds": "1"}""",
+                expected = rooms(listOf("small", "large"), listOf("small")),
+            ),
+            Case(
+                "edit: a count going up in the 2nd room adds its beds",
+                "form_repeat_nested_count.xml", rooms(listOf("small"), listOf("large")),
+                """{"room[2]/beds": "2", "room[2]/bed[2]/size": "small"}""",
+                expected = rooms(listOf("small"), listOf("large", "small")),
+            ),
+
+            // ---------- odk-new-repeat actions: run for each instance added ----------
+            Case(
+                "new: odk-new-repeat actions run for each instance added; an absolute path is its own instance's",
+                "form_repeat_new_event.xml", NEW, """{"visit/place": "Namur", "visit[2]/place": "Liege"}""",
+                expected = VISITS.format("Namur", "Liege"),
+            ),
+            Case(
+                "edit: for the instance added only, the saved ones kept",
+                "form_repeat_new_event.xml",
+                """<data id="visits_numbered" version="2026121001">
+                     <visit><number>7</number><seen>1</seen><place>Namur</place></visit>
+                   </data>""",
+                """{"visit[2]/place": "Liege"}""",
+                expected = VISITS.format("Namur", "Liege").replace("<number>1</number>", "<number>7</number>"),
+            ),
         )
+
+        /**
+         * A submission of `form_repeat_new_event.xml` with two visits: numbered by position(..); count(/data/visit) is 1
+         * in each, JavaRosa (Collect's engine) reading an absolute path in a repeat as its own instance's.
+         */
+        private const val VISITS = """<data id="visits_numbered" version="2026121001">""" +
+            "<visit><number>1</number><seen>1</seen><place>%s</place></visit>" +
+            "<visit><number>2</number><seen>1</seen><place>%s</place></visit></data>"
+
+        /** A submission of `form_repeat_nested_count.xml`: one room per list, its count the number of beds. */
+        private fun rooms(vararg beds: List<String>): String =
+            """<data id="rooms_beds" version="2026121001">""" + beds.joinToString("") { sizes ->
+                "<room><beds>${sizes.size}</beds>" + sizes.joinToString("") { "<bed><size>$it</size></bed>" } + "</room>"
+            } + "</data>"
     }
 }

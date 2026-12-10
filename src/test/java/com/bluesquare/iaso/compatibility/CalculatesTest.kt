@@ -10,6 +10,11 @@ import org.junit.runners.Parameterized
  * Calculates where XPath arithmetic gives no number (see [Case]): an empty answer counts as NaN, a division by zero
  * gives Infinity or NaN. The engine, as Collect, saves NaN as empty but Infinity as `Infinity` - in a text calculate
  * and in a decimal one alike: what reads a submission's numbers must expect it. `coalesce()` guards the empty answers.
+ *
+ * A question with a calculation (XLSForm: a question type with a `calculation`) proposes a value the person can
+ * change, but the answer given is replaced by the calculation when the form is validated: JavaRosa's
+ * `FormDef.validate()`, which Collect runs when finalizing, answers each question again, and what depends on an answer
+ * (the calculation) is computed again. A submission keeps the calculation's value, not the one typed.
  */
 @RunWith(Parameterized::class)
 class CalculatesTest(case: Case) : EditorCaseTest(case) {
@@ -46,6 +51,30 @@ class CalculatesTest(case: Case) : EditorCaseTest(case) {
                 "form_calculate_nan.xml", NEW, """{"received": "0", "consumed": "0"}""",
                 expected = submission("0", "0", "", "", "0", "0"),
             ),
+
+            // ---------- a question with a calculation ----------
+            Case(
+                "a question with a calculation: the value proposed",
+                "form_calculate_question.xml", NEW, """{"rooms": "3"}""",
+                expected = BEDS_PROPOSED.format(3, 6),
+            ),
+            Case(
+                "new: an answer to it is replaced by the calculation, as Collect's validation when finalizing",
+                "form_calculate_question.xml", NEW, """{"rooms": "3", "beds": "5"}""",
+                expected = BEDS_PROPOSED.format(3, 6),
+            ),
+            Case(
+                "edit: the same, the answer replaced",
+                "form_calculate_question.xml", BEDS_PROPOSED.format(3, 6), """{"beds": "5"}""",
+                expected = BEDS_PROPOSED.format(3, 6),
+            ),
+            Case(
+                "edit: what it is computed from answered, the calculation follows",
+                "form_calculate_question.xml", BEDS_PROPOSED.format(3, 6), """{"rooms": "4"}""",
+                expected = BEDS_PROPOSED.format(4, 8),
+            ),
         )
+
+        private const val BEDS_PROPOSED = """<data id="beds_proposed" version="2026121001"><rooms>%d</rooms><beds>%d</beds></data>"""
     }
 }

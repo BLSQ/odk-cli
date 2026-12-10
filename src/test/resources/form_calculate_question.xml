@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>A question with a calculation: the beds, proposed</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="beds_proposed" version="2026121001">
+          <rooms/>
+          <beds/>
+        </data>
+      </instance>
+      <bind nodeset="/data/rooms" type="int"/>
+      <bind nodeset="/data/beds" type="int" calculate="/data/rooms * 2"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/rooms"><label>Rooms</label></input>
+    <input ref="/data/beds"><label>Beds (2 per room proposed)</label></input>
+  </h:body>
+</h:html>
