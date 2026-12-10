@@ -6,12 +6,17 @@
 details collapsed - the form (as XLSForm-like survey and choices sheets, see xlsform_view.py, and its XML), the saved submission, the answers, the expected response or refusal, the command line.
 From what `scripts/test.sh` leaves in build/: the JUnit XML results (test-results/{test,native}/) and the cases' inputs
 (test-cases/, see CaseRecord.kt). Writes build/reports/tests/cases.md, and cases.html beside it.
+With --summary FILE, also appends a short version to FILE: the counts per run and per class side by side, and the
+cases that didn't pass everywhere (the CI workflow's job summary, $GITHUB_STEP_SUMMARY, which takes at most 1 MiB).
 
     uv run scripts/test_report.py
+    uv run scripts/test_report.py --summary "$GITHUB_STEP_SUMMARY"
 """
 
+import argparse
 import html
 import json
+import os
 import pathlib
 import re
 import shlex
@@ -334,6 +339,48 @@ def markdown(summary: list[str], classes: dict[str, list[Case]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+# a failure's message in the summary: the first characters, enough to tell what broke (the full one is in cases.html)
+SUMMARY_MESSAGE = 1500
+
+
+def counts(cases: list[Case], run: str) -> str:
+    """`✅ 40 ⏭️ 2` for a run, – when it didn't run the cases"""
+    statuses = [case.results[run][0] for case in cases]
+    found = [f"{MARKS[status]} {statuses.count(status)}" for status in MARKS if statuses.count(status)]
+    return " ".join(found) or "–"
+
+
+def step_summary(classes: dict[str, list[Case]]) -> str:
+    """the counts per run and per class side by side, then the cases not passing everywhere, failures first"""
+    runs = runs_of(classes)
+    every = [case for cases in classes.values() for case in cases]
+    lines = ["## odk_cli test cases: " + " vs ".join(runs), ""]
+    lines += ["| | " + " | ".join(runs) + " |", "|---|" + "---:|" * len(runs)]
+    for status, mark in MARKS.items():
+        totals = [str(sum(case.results[run][0] == status for case in every)) for run in runs]
+        lines.append(f"| {mark} {status} | " + " | ".join(totals) + " |")
+    lines += ["", "| class | " + " | ".join(runs) + " |", "|---|" + "---|" * len(runs)]
+    lines += [f"| {klass} | " + " | ".join(counts(cases, run) for run in runs) + " |" for klass, cases in classes.items()]
+    for status, title in (("failed", "Failed"), ("skipped", "Skipped: known bugs")):
+        found = [case for case in every if status_of(case) == status]
+        if not found:
+            continue
+        lines += ["", f"### {title} ({len(found)})", "", f"Marks: {', '.join(runs)}.", ""]
+        for case in found:
+            label = html.escape(f"{marks(case)} {case.klass} › {case.name}", quote=False)
+            lines += ["<details>", f"<summary>{label}</summary>", ""]
+            for problem in problems(case):
+                cut = problem if len(problem) <= SUMMARY_MESSAGE else problem[:SUMMARY_MESSAGE] + " …"
+                lines += ["````", cut, "````", ""]
+            lines += ["</details>"]
+    run = [os.environ.get(name) for name in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID")]
+    if all(run):
+        server, repository, run_id = run
+        artifacts = f"{server}/{repository}/actions/runs/{run_id}#artifacts"
+        lines += ["", f"Every case with its form, answers and expected result: `cases.html` in the [run's artifacts]({artifacts})."]
+    return "\n".join(lines) + "\n"
+
+
 XML_SCRIPT = """<script>
 document.addEventListener("toggle", event => {
   const details = event.target;
@@ -427,11 +474,18 @@ def page(summary: list[str], classes: dict[str, list[Case]]) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="The test cases as a document: build/reports/tests/cases.{md,html}.")
+    parser.add_argument("--summary", type=pathlib.Path, help="also append a short version to this file")
+    arguments = parser.parse_args()
     summary, classes = collect()
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     TARGET.write_text(markdown(summary, classes))
     TARGET.with_suffix(".html").write_text(page(summary, classes))
     print(TARGET, TARGET.with_suffix(".html"), sep="\n")
+    if arguments.summary:
+        with arguments.summary.open("a") as file:
+            file.write(step_summary(classes))
+        print(arguments.summary)
 
 
 if __name__ == "__main__":

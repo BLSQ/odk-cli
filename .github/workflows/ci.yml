@@ -22,6 +22,15 @@ jobs:
         with:
           name: jvm-reports
           path: build/reports
+      # for the report job: the results and the cases' inputs (see CaseRecord.kt), kept as build/ has them
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: jvm-results
+          path: |
+            build/test-results/test
+            build/test-cases
+          if-no-files-found: ignore
 
   # the command line and InstanceEditor cases (MainTest, InstanceEditor*Test) against the native binary, built as `scripts/release.py build` does:
   # what IASO runs, and what the JVM tests can't see (native-image reflection config...)
@@ -58,3 +67,39 @@ jobs:
         with:
           name: native-reports
           path: build/reports
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: native-results
+          path: build/test-results/native
+          if-no-files-found: ignore
+
+  # each case's result on the JVM and against the binary, side by side (scripts/test_report.py): the counts and the
+  # cases not passing everywhere in the run's summary, every case in cases.html (an artifact)
+  report:
+    needs: [jvm, native]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      # a job that failed before its tests has no results: the report shows the other run
+      - uses: actions/download-artifact@v4.3.0
+        continue-on-error: true
+        with:
+          name: jvm-results
+          path: build
+      - uses: actions/download-artifact@v4.3.0
+        continue-on-error: true
+        with:
+          name: native-results
+          path: build/test-results/native
+      # standard library only: the runner's Python
+      - run: python3 scripts/test_report.py --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: cases
+          path: build/reports/tests/cases.html
