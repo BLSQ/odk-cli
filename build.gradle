@@ -45,6 +45,16 @@ repositories {
 
 }
 
+// the Dockerfile's dependency layer: every jar the build may take, downloaded (`dependencies` only resolves the graph,
+// leaving the jars to nativeCompile, at each build). Lenient: nativeImageTestClasspath can't be resolved (JUnit
+// without a version) and isn't used; the Dockerfile's `nativeCompile --offline` fails if a jar is missing.
+tasks.register('downloadDependencies') {
+    def resolvable = configurations.matching { it.canBeResolved }
+    doLast {
+        resolvable.each { configuration -> configuration.incoming.artifactView { lenient = true }.files.files }
+    }
+}
+
 // what `odk_cli version` prints: the Release workflow and scripts/release.py set ODK_CLI_VERSION and ODK_CLI_COMMIT
 // (the Dockerfile's build args), and the native cases compare the binary with them
 def buildInfoValue = { String name, String fallback ->
