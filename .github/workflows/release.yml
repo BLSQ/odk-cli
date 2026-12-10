@@ -75,13 +75,24 @@ jobs:
 
       - uses: actions/checkout@v4.2.2
 
+      - uses: docker/setup-buildx-action@v4.4.1
       - name: Build the native binary (Dockerfile)
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          target: binary
+          build-args: |
+            ODK_CLI_VERSION=${{ env.ODK_CLI_VERSION }}
+            ODK_CLI_COMMIT=${{ env.ODK_CLI_COMMIT }}
+          outputs: type=local,dest=${{ runner.temp }}/build
+          # Gradle and the dependencies' layer (see the Dockerfile), shared with the CI
+          cache-from: type=gha,scope=native
+          cache-to: type=gha,scope=native,mode=max
+      - name: The binary and its checksum
         run: |
-          docker build --platform linux/amd64 --build-arg ODK_CLI_VERSION --build-arg ODK_CLI_COMMIT -t odk_cli .
-          container=$(docker create odk_cli)
           mkdir -p "$RUNNER_TEMP/dist"
-          docker cp "$container:/usr/local/bin/odk_cli" "$RUNNER_TEMP/dist/$BINARY"
-          docker rm "$container"
+          mv "$RUNNER_TEMP/build/odk_cli" "$RUNNER_TEMP/dist/$BINARY"
           cd "$RUNNER_TEMP/dist"
           chmod +x "$BINARY"
           sha256sum "$BINARY" > "$BINARY.sha256"
