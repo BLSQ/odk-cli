@@ -40,7 +40,7 @@ That matters for a tool called once per submission, from a server or a script:
 
 Download the binary (Linux amd64), or build it with the Dockerfile (see [Release](#release)):
 
-    curl -fLo odk_cli https://blsq-io.s3.eu-west-1.amazonaws.com/odk-cli/1.0.5/odk_cli-linux-amd64
+    curl -fLo odk_cli https://github.com/BLSQ/odk-cli/releases/latest/download/odk_cli-linux-amd64
     chmod +x odk_cli
 
 The examples below use [`examples/household.xml`](examples/household.xml), a small form; as an XLSForm:
@@ -275,11 +275,27 @@ report of your own (a branch), `gh gist create build/reports/tests/cases.html`, 
 
 ### Release
 
-    uv run scripts/release.py build 1.0.6        # dist/1.0.6/odk_cli-linux-amd64 and its .sha256
-    uv run scripts/release.py upload 1.0.6       # s3://blsq-io/odk-cli/1.0.6/ (AWS credentials needed)
+Releases are [GitHub releases](https://github.com/BLSQ/odk-cli/releases), built and published by the
+[Release workflow](.github/workflows/release.yml): the binary from the Dockerfile, the command line and InstanceEditor
+cases run against it, then `odk_cli-linux-amd64` and its `.sha256` attached to the release. The release notes (and
+the run's summary) give the `ODK_CLI_URL` / `ODK_CLI_SHA256` lines for IASO's Dockerfiles.
 
-`upload` checks the public URL and prints the `ODK_CLI_URL` / `ODK_CLI_SHA256` lines to put in IASO's Dockerfiles.
-Then update the version in "Getting started".
+**Official release**, for IASO's Dockerfiles: from what is on `main`, with the next version.
+
+    gh workflow run release.yml --ref main -f version=1.0.6    # or Actions > Release > Run workflow, on main
+
+It makes the tag `v1.0.6` and the release, marked latest (the download URL of "Getting started"). A version is
+published once: the workflow refuses one that exists, so a checksum pinned in IASO stays valid. Then update
+`ODK_CLI_URL` and `ODK_CLI_SHA256` in IASO's `docker/django/Dockerfile` and `docker/prod/Dockerfile`.
+
+**Preview**, to try a branch in IASO before it is merged, on demand:
+
+    gh workflow run release.yml --ref <branch>                 # or Actions > Release > Run workflow, on the branch
+
+It publishes the pre-release `preview-<branch>` (`/` becomes `-`), replaced at the next run and removed when the
+branch is deleted. Its checksum changes at each run: for a local IASO image only, never pinned in IASO's Dockerfiles.
+
+A local build of a version, without publishing it: `uv run scripts/release.py build 1.0.6` (`dist/1.0.6/`).
 
 ## Origins
 

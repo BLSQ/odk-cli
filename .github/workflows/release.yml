@@ -1,0 +1,135 @@
+name: Release
+
+# The native binary as a GitHub release, downloaded by IASO's Docker images (ODK_CLI_URL / ODK_CLI_SHA256):
+# - official: "Run workflow" on main with a version (1.0.6) -> release v1.0.6, never replaced
+# - preview: "Run workflow" on another branch, without a version -> pre-release preview-<branch>, replaced at each run
+#   and removed with the branch; for manual tests, IASO's Dockerfiles never pin one
+# Both run the command line and InstanceEditor cases against the binary before publishing it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version of an official release, from main only (1.0.6). Empty on another branch: a preview."
+        required: false
+  delete:
+
+permissions:
+  contents: write
+
+concurrency:
+  # a preview's newer run replaces the build in progress; an official release always finishes
+  group: release-${{ github.event_name == 'delete' && github.event.ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref_name != 'main' }}
+
+env:
+  BINARY: odk_cli-linux-amd64
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  publish:
+    if: github.event_name != 'delete'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Release tag
+        id: tag
+        env:
+          VERSION: ${{ inputs.version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BRANCH" = main ]; then
+            if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::An official release needs a version like 1.0.6"
+              exit 1
+            fi
+            tag="v$VERSION"
+            if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --silent 2>/dev/null; then
+              echo "::error::$tag exists already: a published version doesn't change"
+              exit 1
+            fi
+            echo "preview=false" >> "$GITHUB_OUTPUT"
+          else
+            if [ -n "$VERSION" ]; then
+              echo "::error::Versions are released from main only: run it on main, or without a version for a preview"
+              exit 1
+            fi
+            tag="preview-${BRANCH//\//-}"
+            echo "preview=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Release $tag from $BRANCH at $GITHUB_SHA"
+
+      - uses: actions/checkout@v4.2.2
+
+      - name: Build the native binary (Dockerfile)
+        run: |
+          docker build --platform linux/amd64 -t odk_cli .
+          container=$(docker create odk_cli)
+          mkdir -p "$RUNNER_TEMP/dist"
+          docker cp "$container:/usr/local/bin/odk_cli" "$RUNNER_TEMP/dist/$BINARY"
+          docker rm "$container"
+          cd "$RUNNER_TEMP/dist"
+          chmod +x "$BINARY"
+          sha256sum "$BINARY" > "$BINARY.sha256"
+
+      - uses: actions/setup-java@v4.7.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4.4.0
+      - name: The command line and InstanceEditor cases against the native binary
+        run: ./gradlew test --console=plain --tests 'com.bluesquare.iaso.*'
+        env:
+          ODK_CLI_BINARY: ${{ runner.temp }}/dist/${{ env.BINARY }}
+
+      - name: Publish
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          PREVIEW: ${{ steps.tag.outputs.preview }}
+        run: |
+          cd "$RUNNER_TEMP/dist"
+          checksum=$(cut -d ' ' -f 1 "$BINARY.sha256")
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$BINARY"
+          lines=$'```\nARG ODK_CLI_URL='"$url"$'\nARG ODK_CLI_SHA256='"$checksum"$'\n```'
+          if [ "$PREVIEW" = true ]; then
+            notes="Preview of the branch \`$GITHUB_REF_NAME\` at $GITHUB_SHA, replaced at each run: for manual tests only."
+            notes+=$'\n\nIn a local IASO image (docker/django/Dockerfile):\n\n'"$lines"
+            gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --cleanup-tag --yes 2>/dev/null || true
+            gh release create "$TAG" "$BINARY" "$BINARY.sha256" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "$TAG" --notes "$notes" --prerelease --latest=false
+          else
+            notes=$'In IASO\'s docker/django/Dockerfile and docker/prod/Dockerfile:\n\n'"$lines"
+            gh release create "$TAG" "$BINARY" "$BINARY.sha256" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "$TAG" --notes "$notes" --generate-notes --latest
+          fi
+
+      - name: Check the published binary, as the Docker builds download it
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$BINARY"
+          downloaded=$(curl -fsSL "$url" | sha256sum | cut -d ' ' -f 1)
+          expected=$(cut -d ' ' -f 1 "$RUNNER_TEMP/dist/$BINARY.sha256")
+          if [ "$downloaded" != "$expected" ]; then
+            echo "::error::$url has sha256 $downloaded, not $expected"
+            exit 1
+          fi
+          {
+            echo "### $TAG"
+            echo '```'
+            echo "ARG ODK_CLI_URL=$url"
+            echo "ARG ODK_CLI_SHA256=$expected"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # runs from main's copy of this file (GitHub runs `delete` workflows from the default branch)
+  remove-preview:
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Remove the branch's preview
+        env:
+          BRANCH: ${{ github.event.ref }}
+        run: |
+          tag="preview-${BRANCH//\//-}"
+          gh release delete "$tag" -R "$GITHUB_REPOSITORY" --cleanup-tag --yes || echo "No preview $tag"
