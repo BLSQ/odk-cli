@@ -153,6 +153,7 @@ shows many more cases (repeats, cascades, dates, `pulldata()`, languages...).
 
     odk_cli new  -x form.xml [-p PREFILLED] -a ANSWERS
     odk_cli edit -x form.xml -i submission.xml [-p PREFILLED] -a ANSWERS [-k]
+    odk_cli version                              # {"version": "1.0.7", "commit": "<git sha>"}, or --version
 
 | option | |
 |---|---|
@@ -186,7 +187,10 @@ shows many more cases (repeats, cascades, dates, `pulldata()`, languages...).
 - With `edit -k`: exit 0, and `{"warnings": [...]}` on stderr for the problems the submission already had.
 - Any other failure: exit 1, `{"error": "..."}` on stderr.
 
-Without `new` or `edit`, odk_cli validates an entity workflow (`-y`/`-f`, see `EntityWorkflowValidator`).
+`version` prints what the binary was built from: the release (`dev` for a local build, `preview-<branch>` for a
+preview) and the git commit.
+
+Without `new`, `edit` or `version`, odk_cli validates an entity workflow (`-y`/`-f`, see `EntityWorkflowValidator`).
 
 ## Scope and contributions
 
@@ -280,11 +284,12 @@ Releases are [GitHub releases](https://github.com/BLSQ/odk-cli/releases), built 
 cases run against it, then `odk_cli-linux-amd64` and its `.sha256` attached to the release. The release notes (and
 the run's summary) give the `ODK_CLI_URL` / `ODK_CLI_SHA256` lines for IASO's Dockerfiles.
 
-**Official release**, for IASO's Dockerfiles: from what is on `main`, with the next version.
+**Official release**, for IASO's Dockerfiles: from what is on `main`.
 
-    gh workflow run release.yml --ref main -f version=1.0.6    # or Actions > Release > Run workflow, on main
+    gh workflow run release.yml --ref main                     # the next patch: v1.0.6 -> v1.0.7
+    gh workflow run release.yml --ref main -f version=1.1.0    # or a version given (Actions > Release > Run workflow)
 
-It makes the tag `v1.0.6` and the release, marked latest (the download URL of "Getting started"). A version is
+It makes the tag (`v1.0.7`) and the release, marked latest (the download URL of "Getting started"). A version is
 published once: the workflow refuses one that exists, so a checksum pinned in IASO stays valid. Then update
 `ODK_CLI_URL` and `ODK_CLI_SHA256` in IASO's `docker/django/Dockerfile` and `docker/prod/Dockerfile`.
 
@@ -292,8 +297,9 @@ published once: the workflow refuses one that exists, so a checksum pinned in IA
 
     gh workflow run release.yml --ref <branch>                 # or Actions > Release > Run workflow, on the branch
 
-It publishes the pre-release `preview-<branch>` (`/` becomes `-`), replaced at the next run and removed when the
-branch is deleted. Its checksum changes at each run: for a local IASO image only, never pinned in IASO's Dockerfiles.
+It publishes the pre-release `preview-<branch>` (`/`, and any character but letters, digits, `.`, `_` and `-`,
+becomes `-`), replaced at the next run and removed when the branch is deleted. Its checksum changes at each run: for a
+local IASO image only, never pinned in IASO's Dockerfiles.
 
 A local build of a version, without publishing it: `uv run scripts/release.py build 1.0.6` (`dist/1.0.6/`).
 

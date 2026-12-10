@@ -26,4 +26,7 @@ echo "== 1/2 JVM: ./gradlew check"
 env -u ODK_CLI_BINARY ./gradlew check --console=plain
 
 echo "== 2/2 native binary: $binary"
-ODK_CLI_BINARY="$binary" ./gradlew test --console=plain --tests 'com.bluesquare.iaso.*'
+# MainVersionTest expects what the binary says it was built from (`odk_cli version`, see build.gradle)
+version_json=$("$binary" version)
+ODK_CLI_VERSION=$(jq -r .version <<<"$version_json") ODK_CLI_COMMIT=$(jq -r .commit <<<"$version_json") \
+    ODK_CLI_BINARY="$binary" ./gradlew test --console=plain --tests 'com.bluesquare.iaso.*'

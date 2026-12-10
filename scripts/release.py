@@ -35,7 +35,12 @@ def sha256(path: pathlib.Path) -> str:
 def build(version: str) -> None:
     """The binary from the Dockerfile (GraalVM native image, linux/amd64), and its checksum in `sha256sum` format."""
     image = f"odk_cli:{version}"
-    subprocess.run(["docker", "build", "--platform", "linux/amd64", "-t", image, str(ROOT)], check=True)
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    # what `odk_cli version` prints (see build.gradle)
+    build_args = ["--build-arg", f"ODK_CLI_VERSION={version}"]
+    build_args += ["--build-arg", f"ODK_CLI_COMMIT={commit.strip()}{'-dirty' if dirty.strip() else ''}"]
+    subprocess.run(["docker", "build", "--platform", "linux/amd64", *build_args, "-t", image, str(ROOT)], check=True)
     container = subprocess.run(["docker", "create", image], check=True, capture_output=True, text=True).stdout.strip()
     target = dist(version)
     target.mkdir(parents=True, exist_ok=True)

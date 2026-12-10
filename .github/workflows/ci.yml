@@ -27,14 +27,23 @@ jobs:
   # what IASO runs, and what the JVM tests can't see (native-image reflection config...)
   native:
     runs-on: ubuntu-24.04
+    env:
+      # `odk_cli version`: the binary and the cases' expectation (see build.gradle)
+      ODK_CLI_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4.2.2
+      - uses: docker/setup-buildx-action@v4.4.1
       - name: Build the native binary (Dockerfile)
-        run: |
-          docker build --platform linux/amd64 -t odk_cli .
-          container=$(docker create odk_cli)
-          docker cp "$container:/usr/local/bin/odk_cli" "$RUNNER_TEMP/odk_cli"
-          docker rm "$container"
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          target: binary
+          build-args: ODK_CLI_COMMIT=${{ env.ODK_CLI_COMMIT }}
+          outputs: type=local,dest=${{ runner.temp }}
+          # Gradle and the dependencies' layer (see the Dockerfile), shared with the Release workflow
+          cache-from: type=gha,scope=native
+          cache-to: type=gha,scope=native,mode=max
       - uses: actions/setup-java@v4.7.1
         with:
           distribution: temurin
