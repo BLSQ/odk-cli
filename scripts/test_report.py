@@ -6,12 +6,17 @@
 details collapsed - the form (as XLSForm-like survey and choices sheets, see xlsform_view.py, and its XML), the saved submission, the answers, the expected response or refusal, the command line.
 From what `scripts/test.sh` leaves in build/: the JUnit XML results (test-results/{test,native}/) and the cases' inputs
 (test-cases/, see CaseRecord.kt). Writes build/reports/tests/cases.md, and cases.html beside it.
+With --summary FILE, also appends a short version to FILE: the counts per run and per class side by side, and the
+cases that didn't pass everywhere (the CI workflow's job summary, $GITHUB_STEP_SUMMARY, which takes at most 1 MiB).
 
     uv run scripts/test_report.py
+    uv run scripts/test_report.py --summary "$GITHUB_STEP_SUMMARY"
 """
 
+import argparse
 import html
 import json
+import os
 import pathlib
 import re
 import shlex
@@ -82,12 +87,13 @@ class Case:
     klass: str
     name: str
     results: dict[str, tuple[str, str]] = field(default_factory=dict)  # run → (status, message)
+    seconds: dict[str, float] = field(default_factory=dict)  # run → the case's time, as JUnit gives it
     blocks: list[Block] = field(default_factory=list)
     outcome: str = ""  # what the case expects: `edit → saved`, `new → created`, `new → refused: REQUIRED`...
 
 
-def results(folder: pathlib.Path) -> dict[tuple[str, str], tuple[str, str]]:
-    """(class, case) → (passed/failed/skipped, the skip or failure message)"""
+def results(folder: pathlib.Path) -> dict[tuple[str, str], tuple[str, str, float]]:
+    """(class, case) → (passed/failed/skipped, the skip or failure message, its time in seconds)"""
     found = {}
     for path in sorted(folder.glob("TEST-*.xml")):
         for case in ElementTree.parse(path).getroot().iter("testcase"):
@@ -97,13 +103,14 @@ def results(folder: pathlib.Path) -> dict[tuple[str, str], tuple[str, str]]:
                 COMPATIBILITY.add(klass)
             problem = case.find("failure") if case.find("failure") is not None else case.find("error")
             skipped = case.find("skipped")
+            seconds = float(case.get("time") or 0)
             if problem is not None:
-                found[klass, name] = ("failed", (problem.get("message") or problem.text or "").strip())
+                found[klass, name] = ("failed", (problem.get("message") or problem.text or "").strip(), seconds)
             elif skipped is not None:
                 message = skipped.get("message") or ""
-                found[klass, name] = ("skipped", message.removeprefix("org.junit.AssumptionViolatedException: "))
+                found[klass, name] = ("skipped", message.removeprefix("org.junit.AssumptionViolatedException: "), seconds)
             else:
-                found[klass, name] = ("passed", "")
+                found[klass, name] = ("passed", "", seconds)
     return found
 
 
@@ -237,6 +244,7 @@ def collect() -> tuple[list[str], dict[str, list[Case]]]:
         sys.exit("No test results: run scripts/test.sh first")
     summary = [
         f"{run}: " + ", ".join(f"{sum(1 for value in found.values() if value[0] == status)} {status}" for status in MARKS)
+        + f", {duration(sum(value[2] for value in found.values()))}"
         for run, found in runs.items()
     ]
     recorded = {}
@@ -250,7 +258,10 @@ def collect() -> tuple[list[str], dict[str, list[Case]]]:
             if (klass, name) in seen:
                 continue
             seen.add((klass, name))
-            case = Case(klass, name, {run: runs[run].get((klass, name), ("", "")) for run in runs})
+            case = Case(klass, name)
+            for run, run_found in runs.items():
+                status, message, seconds = run_found.get((klass, name), ("", "", 0.0))
+                case.results[run], case.seconds[run] = (status, message), seconds
             if (klass, name) in recorded:
                 details = recorded[klass, name]
                 case.blocks = cli_blocks(details) if "args" in details else editor_blocks(details)
@@ -331,6 +342,101 @@ def markdown(summary: list[str], classes: dict[str, list[Case]]) -> str:
                 else:
                     lines += [f"**{block.title}**", "", *body, ""]
             lines += ["</details>", ""]
+    return "\n".join(lines) + "\n"
+
+
+# a failure's message in the summary: the first characters, enough to tell what broke (the full one is in cases.html)
+SUMMARY_MESSAGE = 1500
+
+
+def counts(cases: list[Case], run: str) -> str:
+    """`✅ 40 ⏭️ 2` for a run, – when it didn't run the cases"""
+    statuses = [case.results[run][0] for case in cases]
+    found = [f"{MARKS[status]} {statuses.count(status)}" for status in MARKS if statuses.count(status)]
+    return " ".join(found) or "–"
+
+
+def duration(seconds: float) -> str:
+    return f"{seconds * 1000:.0f} ms" if seconds < 1 else f"{seconds:.1f} s"
+
+
+def ran_everywhere(case: Case) -> bool:
+    return all(status in ("passed", "failed") for status, _ in case.results.values())
+
+
+def class_cell(cases: list[Case], run: str) -> str:
+    """`✅ 40 ⏭️ 2 · 387 ms`, – when the run didn't run the class"""
+    ran, seconds = timing(cases, run)
+    return f"{counts(cases, run)} · {duration(seconds)}" if ran else counts(cases, run)
+
+
+def timing(cases: list[Case], run: str) -> tuple[int, float]:
+    """the cases the run ran (passed or failed: a skipped one takes no time), and their time"""
+    ran = [case.seconds[run] for case in cases if case.results[run][0] in ("passed", "failed")]
+    return len(ran), sum(ran)
+
+
+# the totals' time rows, from (cases ran, their seconds)
+TIMINGS = {
+    "⏱️ time": lambda ran, seconds: duration(seconds),
+    "cases / s": lambda ran, seconds: f"{ran / seconds:.0f}" if seconds else "–",
+    "mean per case": lambda ran, seconds: duration(seconds / ran) if ran else "–",
+}
+# the slowest cases listed in the summary
+SLOWEST = 10
+
+
+def slowest(every: list[Case], runs: list[str]) -> list[str]:
+    """the cases taking the longest on a run, their time on each"""
+    found = sorted(every, key=lambda case: max(case.seconds.values()), reverse=True)[:SLOWEST]
+    lines = ["", "<details>", f"<summary>The {len(found)} slowest cases</summary>", ""]
+    lines += ["| case | " + " | ".join(runs) + " |", "|---|" + "---:|" * len(runs)]
+    lines += [
+        f"| {table_cell(f'{case.klass} › {case.name}')} | " + " | ".join(duration(case.seconds[run]) for run in runs) + " |"
+        for case in found
+    ]
+    return lines + ["", "</details>"]
+
+
+def step_summary(classes: dict[str, list[Case]]) -> str:
+    """the counts per run and per class side by side, then the cases not passing everywhere, failures first"""
+    runs = runs_of(classes)
+    every = [case for cases in classes.values() for case in cases]
+    lines = ["## odk_cli test cases: " + " vs ".join(runs), ""]
+    lines += ["| | " + " | ".join(runs) + " |", "|---|" + "---:|" * len(runs)]
+    for status, mark in MARKS.items():
+        totals = [str(sum(case.results[run][0] == status for case in every)) for run in runs]
+        lines.append(f"| {mark} {status} | " + " | ".join(totals) + " |")
+    for label, value in TIMINGS.items():
+        lines.append(f"| {label} | " + " | ".join(value(*timing(every, run)) for run in runs) + " |")
+    if len(runs) > 1:  # the runs don't run the same cases: their time on the ones they share, to compare
+        common = [case for case in every if ran_everywhere(case)]
+        times = [duration(timing(common, run)[1]) for run in runs]
+        lines.append(f"| ⏱️ the {len(common)} cases both ran | " + " | ".join(times) + " |")
+    lines += ["", "Time: each case's own, as JUnit measures it (not the build, the JVM's start or a class's setup)."]
+    lines += ["", "| class | " + " | ".join(runs) + " |", "|---|" + "---|" * len(runs)]
+    lines += [
+        f"| {klass} | " + " | ".join(class_cell(cases, run) for run in runs) + " |"
+        for klass, cases in classes.items()
+    ]
+    lines += slowest(every, runs)
+    for status, title in (("failed", "Failed"), ("skipped", "Skipped: known bugs")):
+        found = [case for case in every if status_of(case) == status]
+        if not found:
+            continue
+        lines += ["", f"### {title} ({len(found)})", "", f"Marks: {', '.join(runs)}.", ""]
+        for case in found:
+            label = html.escape(f"{marks(case)} {case.klass} › {case.name}", quote=False)
+            lines += ["<details>", f"<summary>{label}</summary>", ""]
+            for problem in problems(case):
+                cut = problem if len(problem) <= SUMMARY_MESSAGE else problem[:SUMMARY_MESSAGE] + " …"
+                lines += ["````", cut, "````", ""]
+            lines += ["</details>"]
+    run = [os.environ.get(name) for name in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID")]
+    if all(run):
+        server, repository, run_id = run
+        artifacts = f"{server}/{repository}/actions/runs/{run_id}#artifacts"
+        lines += ["", f"Every case with its form, answers and expected result: `cases.html` in the [run's artifacts]({artifacts})."]
     return "\n".join(lines) + "\n"
 
 
@@ -427,11 +533,18 @@ def page(summary: list[str], classes: dict[str, list[Case]]) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="The test cases as a document: build/reports/tests/cases.{md,html}.")
+    parser.add_argument("--summary", type=pathlib.Path, help="also append a short version to this file")
+    arguments = parser.parse_args()
     summary, classes = collect()
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     TARGET.write_text(markdown(summary, classes))
     TARGET.with_suffix(".html").write_text(page(summary, classes))
     print(TARGET, TARGET.with_suffix(".html"), sep="\n")
+    if arguments.summary:
+        with arguments.summary.open("a") as file:
+            file.write(step_summary(classes))
+        print(arguments.summary)
 
 
 if __name__ == "__main__":
