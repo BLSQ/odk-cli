@@ -486,9 +486,15 @@ class InstanceEditor(private val csvs: Map<String, String> = emptyMap()) {
                 // no answer counts as 0, as JavaRosa reads it
                 node?.value?.uncast()?.string?.toDoubleOrNull() ?: 0.0
             }
-            count != null && index.instanceIndex >= count
+            count != null && instanceNumber(index) >= count
         }
     }
+
+    /**
+     * The 0-based number of the repeat instance an index is on, in its own repeat: `index.instanceIndex` is the
+     * outermost repeat's, so in a repeat in another it gives the outer instance's number.
+     */
+    private fun instanceNumber(index: FormIndex): Int = index.reference.getMultiplicity(index.reference.size() - 1)
 
     /** Removes each repeat instance `remove` says, walking the form as Collect: the instance's index, its repeat. */
     private fun removeRepeatsWhere(formDef: FormDef, remove: (FormIndex, GroupDef) -> Boolean) {

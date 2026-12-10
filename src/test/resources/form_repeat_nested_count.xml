@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Repeat with a count in a repeat: beds of each room</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="rooms_beds" version="2026121001">
+          <room jr:template="">
+            <beds/>
+            <bed jr:template="">
+              <size/>
+            </bed>
+            <bed>
+              <size/>
+            </bed>
+          </room>
+          <room>
+            <beds/>
+            <bed>
+              <size/>
+            </bed>
+          </room>
+        </data>
+      </instance>
+      <bind nodeset="/data/room/beds" type="int"/>
+      <bind nodeset="/data/room/bed/size" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <group ref="/data/room">
+      <label>Room</label>
+      <repeat nodeset="/data/room">
+        <input ref="/data/room/beds"><label>Beds</label></input>
+        <group ref="/data/room/bed">
+          <label>Bed</label>
+          <repeat nodeset="/data/room/bed" jr:count=" ../beds ">
+            <input ref="/data/room/bed/size"><label>Size</label></input>
+          </repeat>
+        </group>
+      </repeat>
+    </group>
+  </h:body>
+</h:html>
