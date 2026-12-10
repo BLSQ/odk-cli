@@ -27,11 +27,14 @@ jobs:
   # what IASO runs, and what the JVM tests can't see (native-image reflection config...)
   native:
     runs-on: ubuntu-24.04
+    env:
+      # `odk_cli version`: the binary and the cases' expectation (see build.gradle)
+      ODK_CLI_COMMIT: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4.2.2
       - name: Build the native binary (Dockerfile)
         run: |
-          docker build --platform linux/amd64 -t odk_cli .
+          docker build --platform linux/amd64 --build-arg ODK_CLI_COMMIT -t odk_cli .
           container=$(docker create odk_cli)
           docker cp "$container:/usr/local/bin/odk_cli" "$RUNNER_TEMP/odk_cli"
           docker rm "$container"

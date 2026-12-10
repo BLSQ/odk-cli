@@ -5,6 +5,9 @@
 #
 # Another image takes the binary alone: `COPY --from=odk_cli /usr/local/bin/odk_cli /usr/local/bin/odk_cli`.
 FROM ghcr.io/graalvm/native-image-community:17 AS build
+# what `odk_cli version` prints (see build.gradle); `.git` isn't copied, so the commit is given
+ARG ODK_CLI_VERSION=dev
+ARG ODK_CLI_COMMIT=unknown
 WORKDIR /src
 COPY . .
 RUN --mount=type=cache,target=/root/.gradle ./gradlew nativeCompile --no-daemon --console=plain

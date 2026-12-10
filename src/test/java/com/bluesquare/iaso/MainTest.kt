@@ -215,3 +215,22 @@ class MainEntityWorkflowValidatorTest {
         assertTrue(output, output.contains("--yaml-file"))
     }
 }
+
+/** `version` / `--version`: what the binary was built from (ODK_CLI_VERSION / ODK_CLI_COMMIT, see build.gradle). */
+class MainVersionTest {
+
+    private val expected = JSONObject().put("version", BuildInfo.VERSION).put("commit", BuildInfo.COMMIT)
+
+    private fun assertPrintsTheVersion(command: String) {
+        val (exitCode, stdout, stderr) = odkCli(listOf(command))
+        assertEquals("exit code, stderr: $stderr", 0, exitCode)
+        assertEquals(expected.toString(), JSONObject(stdout).toString())
+        assertEquals("", stderr)
+    }
+
+    @Test
+    fun `version prints the version and the commit`() = assertPrintsTheVersion("version")
+
+    @Test
+    fun `--version too`() = assertPrintsTheVersion("--version")
+}

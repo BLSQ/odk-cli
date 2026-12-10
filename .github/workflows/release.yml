@@ -1,7 +1,8 @@
 name: Release
 
 # The native binary as a GitHub release, downloaded by IASO's Docker images (ODK_CLI_URL / ODK_CLI_SHA256):
-# - official: "Run workflow" on main with a version (1.0.6) -> release v1.0.6, never replaced
+# - official: "Run workflow" on main, with a version (1.0.6) or without (the next patch after the latest vX.Y.Z tag)
+#   -> release v1.0.6, never replaced
 # - preview: "Run workflow" on another branch, without a version -> pre-release preview-<branch>, replaced at each run
 #   and removed with the branch; for manual tests, IASO's Dockerfiles never pin one
 # Both run the command line and InstanceEditor cases against the binary before publishing it.
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version of an official release, from main only (1.0.6). Empty on another branch: a preview."
+        description: "On main: the version (1.0.6), empty for the next patch. On another branch: empty, a preview."
         required: false
   delete:
 
@@ -38,8 +39,18 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           if [ "$BRANCH" = main ]; then
+            if [ -z "$VERSION" ]; then
+              # the next patch after the latest vX.Y.Z tag
+              latest=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" --jq '.[].ref' \
+                | sed 's#^refs/tags/v##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+              if [ -z "$latest" ]; then
+                echo "::error::No vX.Y.Z tag yet: give the first version"
+                exit 1
+              fi
+              VERSION="${latest%.*}.$(( ${latest##*.} + 1 ))"
+            fi
             if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::An official release needs a version like 1.0.6"
+              echo "::error::An official release needs a version like 1.0.6, got $VERSION"
               exit 1
             fi
             tag="v$VERSION"
@@ -53,17 +64,20 @@ jobs:
               echo "::error::Versions are released from main only: run it on main, or without a version for a preview"
               exit 1
             fi
-            tag="preview-${BRANCH//\//-}"
+            tag="preview-$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')"
             echo "preview=true" >> "$GITHUB_OUTPUT"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # built into the binary (`odk_cli version`), and what the native cases expect from it
+          echo "ODK_CLI_VERSION=${tag#v}" >> "$GITHUB_ENV"
+          echo "ODK_CLI_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
           echo "Release $tag from $BRANCH at $GITHUB_SHA"
 
       - uses: actions/checkout@v4.2.2
 
       - name: Build the native binary (Dockerfile)
         run: |
-          docker build --platform linux/amd64 -t odk_cli .
+          docker build --platform linux/amd64 --build-arg ODK_CLI_VERSION --build-arg ODK_CLI_COMMIT -t odk_cli .
           container=$(docker create odk_cli)
           mkdir -p "$RUNNER_TEMP/dist"
           docker cp "$container:/usr/local/bin/odk_cli" "$RUNNER_TEMP/dist/$BINARY"
@@ -108,7 +122,8 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$BINARY"
-          downloaded=$(curl -fsSL "$url" | sha256sum | cut -d ' ' -f 1)
+          # a just-published file can answer 404 for a few seconds
+          downloaded=$(curl -fsSL --retry 6 --retry-delay 5 --retry-all-errors "$url" | sha256sum | cut -d ' ' -f 1)
           expected=$(cut -d ' ' -f 1 "$RUNNER_TEMP/dist/$BINARY.sha256")
           if [ "$downloaded" != "$expected" ]; then
             echo "::error::$url has sha256 $downloaded, not $expected"
@@ -131,5 +146,5 @@ jobs:
         env:
           BRANCH: ${{ github.event.ref }}
         run: |
-          tag="preview-${BRANCH//\//-}"
+          tag="preview-$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')"
           gh release delete "$tag" -R "$GITHUB_REPOSITORY" --cleanup-tag --yes || echo "No preview $tag"

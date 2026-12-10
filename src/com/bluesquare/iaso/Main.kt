@@ -15,6 +15,7 @@ import kotlin.system.exitProcess
  * questions not answered are printed on stderr instead, `{"warnings": [{"code", "path", "message", "answer"}, ...]}`.
  * `new -x form.xml -p '{"name": "value"}' -a '{"group/question": "value"}'`: prints a new submission, the blank form
  * prefilled then answered (see `InstanceEditor.new`); `-pf` and `-af` read them from files.
+ * `version` (or `--version`): prints `{"version": "1.0.7", "commit": "<git sha>"}`, what the binary was built from.
  * Anything else is the entity workflow validator's arguments (`-y`/`-f`).
  *
  * Exit code 0 on success; 1 otherwise, with a JSON on stderr: `{"refused": true, "errors": [{"code", "path", "message",
@@ -28,6 +29,10 @@ object Main {
         // UTF-8 whatever the locale: without one (a slim container), Java writes `?` for any other character
         System.setErr(PrintStream(FileOutputStream(FileDescriptor.err), true, Charsets.UTF_8))
         val command = argv.firstOrNull()
+        if (command == "version" || command == "--version") {
+            println(JSONObject().put("version", BuildInfo.VERSION).put("commit", BuildInfo.COMMIT))
+            return
+        }
         if (command != "edit" && command != "new") {
             EntityWorkflowValidator.main(*argv)
             return
