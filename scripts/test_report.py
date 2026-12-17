@@ -58,6 +58,7 @@ CLASSES = {
     "InstanceEditorPulldataTest": "pulldata(): lookups in the form's CSV attachments",
     "ChoiceSuggestionsTest": "what an unknown choice may have meant: folding, spelling distance, the hint, truncated",
     "MainTest": "the command line as IASO calls it: arguments, exit code, stdout, stderr",
+    "FakerTest": "fake: a submission with plausible answers made up, from a seed; the answers given win",
     "TypesTest": "answers against the question's type: what each takes, as what, and what it refuses",
     "MetaTest": "what the engine fills itself: preloads, once(), instanceName, instanceID on new and on edit",
     "RelevanceTest": "relevance and requirement from other answers: hidden groups, required expressions, jr:count",
@@ -191,6 +192,33 @@ def editor_blocks(case: dict) -> list[Block]:
     return blocks
 
 
+def fake_blocks(case: dict) -> list[Block]:
+    blocks = [form(case["form"]), Block("options", "odk_cli fake " + shlex.join(case["options"]), "sh")]
+    if case.get("prefilled", "{}") != "{}":
+        blocks.append(Block("prefilled answers", pretty_json(case["prefilled"]), "json"))
+    if case.get("answers", "{}") != "{}":
+        blocks.append(Block("answers", pretty_json(case["answers"]), "json"))
+    for name, content in case.get("csvs", {}).items():
+        blocks.append(Block(f"CSV attachment `{name}`", content, "csv"))
+    if case.get("expected"):
+        blocks.append(Block("expected submission", pretty_xml(case["expected"]), "xml"))
+        blocks.append(Block("expected summary (stderr)", pretty_json(case.get("summary") or "{}"), "json"))
+    elif case.get("error"):
+        blocks.append(Block("expected: error", case["error"], "text"))
+    else:
+        blocks.append(Block("expected: refused", "\n".join(case.get("refused", [])), "text"))
+    return blocks
+
+
+def fake_outcome(case: dict) -> str:
+    if case.get("expected"):
+        summary = json.loads(case.get("summary") or "{}")
+        return f"fake → created, {summary.get('generated', 0)} made up, {len(summary.get('skipped', []))} skipped"
+    if case.get("error"):
+        return "fake → error"
+    return f"fake → refused: {codes(case.get('refused', []))}"
+
+
 def cli_blocks(case: dict) -> list[Block]:
     args = case["args"]
     blocks = [form(arg.split("res:", 1)[1]) for arg in args if "res:" in arg and arg.endswith(".xml")]
@@ -264,8 +292,9 @@ def collect() -> tuple[list[str], dict[str, list[Case]]]:
                 case.results[run], case.seconds[run] = (status, message), seconds
             if (klass, name) in recorded:
                 details = recorded[klass, name]
-                case.blocks = cli_blocks(details) if "args" in details else editor_blocks(details)
-                case.outcome = cli_outcome(details) if "args" in details else editor_outcome(details)
+                kind = "args" if "args" in details else "options" if "options" in details else "editor"
+                case.blocks = {"args": cli_blocks, "options": fake_blocks, "editor": editor_blocks}[kind](details)
+                case.outcome = {"args": cli_outcome, "options": fake_outcome, "editor": editor_outcome}[kind](details)
             classes.setdefault(klass, []).append(case)
     order = list(CLASSES) + sorted(set(classes) - set(CLASSES))
     order.sort(key=lambda klass: klass in COMPATIBILITY)  # stable: odk_cli's classes, then the compatibility suite

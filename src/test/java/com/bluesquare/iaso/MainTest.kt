@@ -156,8 +156,20 @@ class MainTest(case: CliCase) : CliCaseTest(case) {
                 bug = "Sant�� saved: without a locale the JVM and the native binary decode the arguments as ASCII; -af is fine",
             ),
 
+            // ---------- fake ----------
+            CliCase(
+                "fake prints the submission, what was made up on stderr; no answers needed",
+                listOf("fake", "-x", "res:form_basic.xml", "--seed", "1"),
+                0,
+                stdout = """<data id="person_form" version="2026120301">
+                              <name>Joseph Moreau</name><age>4</age><meta><instanceID>{uuid}</instanceID></meta>
+                            </data>""",
+                stderr = """{"seed": 1, "generated": 2, "given": 0, "skipped": []}""",
+            ),
+
             // ---------- arguments ----------
             CliCase("no --xform", listOf("new", "-a", "{}"), 1, stderr = error("--xform is required")),
+            CliCase("fake: no --xform", listOf("fake", "--seed", "1"), 1, stderr = error("--xform is required")),
             CliCase(
                 "edit without --instance",
                 listOf("edit", "-x", "res:form_basic.xml", "-a", "{}"), 1, stderr = error("--instance is required"),

@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>Fake: questions depending on answers after them</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="later_form" version="2026121601">
+          <details/>
+          <children/>
+          <has_details/>
+          <household/>
+          <reference/>
+        </data>
+      </instance>
+      <bind nodeset="/data/details" type="string" relevant=" /data/has_details != 'no'"/>
+      <bind nodeset="/data/children" type="int" constraint=" /data/household = '' or . &lt;= /data/household" jr:constraintMsg="More children than people"/>
+      <bind nodeset="/data/has_details" type="string"/>
+      <bind nodeset="/data/household" type="int"/>
+      <bind nodeset="/data/reference" type="string" constraint="string-length(.) = 40"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/details"><label>Details</label></input>
+    <input ref="/data/children"><label>Children</label></input>
+    <select1 ref="/data/has_details">
+      <label>Details given?</label>
+      <item><label>Yes</label><value>yes</value></item>
+      <item><label>No</label><value>no</value></item>
+    </select1>
+    <input ref="/data/household"><label>Household size</label></input>
+    <input ref="/data/reference"><label>Reference</label></input>
+  </h:body>
+</h:html>

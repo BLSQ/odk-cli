@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>fake: the regex() constraints of production forms</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="fake_patterns_form" version="2026121601">
+          <nom_prenoms_rads/>
+          <nom_personne_menage/>
+          <initiales_nom/>
+          <commentaires/>
+          <telephone0/>
+          <tel_chef/>
+          <cel_superviseur/>
+          <contact_responsable/>
+          <equipe_tel/>
+          <lieu_dep/>
+          <num_lot/>
+          <code_unique_genere/>
+          <autre_raison/>
+          <mot_de_passe/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </data>
+      </instance>
+      <bind nodeset="/data/nom_prenoms_rads" type="string" constraint="regex(., '^([A-Z]{1,70}\s?)+$')"/>
+      <bind nodeset="/data/nom_personne_menage" type="string" constraint="regex(., &quot;^[A-ZÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ' .-]+$&quot;)"/>
+      <bind nodeset="/data/initiales_nom" type="string" constraint="regex(., '^[A-Z]{3,3}$')"/>
+      <bind nodeset="/data/commentaires" type="string" constraint="regex(., '^[A-Z].*')"/>
+      <bind nodeset="/data/telephone0" type="string"/>
+      <bind nodeset="/data/tel_chef" type="string" constraint="regex(., '^[0-9]{9}$')"/>
+      <bind nodeset="/data/cel_superviseur" type="int" constraint="regex(., '^[7-9][0-9]{7}$')"/>
+      <bind nodeset="/data/contact_responsable" type="string" constraint="regex(., '^\+?[0-9]{8,15}$')"/>
+      <bind nodeset="/data/equipe_tel" type="string" constraint="regex(., '^(\+?237)?[26][0-9]{8}$')"/>
+      <bind nodeset="/data/lieu_dep" type="string" constraint="regex(., &quot;^[A-ZÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ][A-Z0-9ÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸ' .-]*$&quot;)"/>
+      <bind nodeset="/data/num_lot" type="string" constraint="regex(., '^[A-Z0-9]+$')"/>
+      <bind nodeset="/data/code_unique_genere" type="string" constraint="regex(., '^[0-9]{7}-[A-Z]{3}-[0-9]{4}$')"/>
+      <bind nodeset="/data/autre_raison" type="string" constraint="regex(., '^[a-zA-Z]{0,250}$')"/>
+      <bind nodeset="/data/mot_de_passe" type="string" constraint="regex(., '^(?=.*[0-9])[a-z0-9]{8}$')"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/nom_prenoms_rads"><label>Nom et prénoms du RADS</label></input>
+    <input ref="/data/nom_personne_menage"><label>Nom de la personne</label></input>
+    <input ref="/data/initiales_nom"><label>Initiales</label></input>
+    <input ref="/data/commentaires"><label>Commentaires</label></input>
+    <input ref="/data/telephone0"><label>Téléphone du chef de ménage</label></input>
+    <input ref="/data/tel_chef"><label>Téléphone du chef</label></input>
+    <input ref="/data/cel_superviseur"><label>Cellulaire du superviseur</label></input>
+    <input ref="/data/contact_responsable"><label>Contact du responsable</label></input>
+    <input ref="/data/equipe_tel"><label>Téléphone de l&apos;équipe</label></input>
+    <input ref="/data/lieu_dep"><label>Lieu de départ</label></input>
+    <input ref="/data/num_lot"><label>Numéro de lot</label></input>
+    <input ref="/data/code_unique_genere"><label>Code unique</label></input>
+    <input ref="/data/autre_raison"><label>Autre raison</label></input>
+    <input ref="/data/mot_de_passe"><label>Mot de passe</label></input>
+  </h:body>
+</h:html>

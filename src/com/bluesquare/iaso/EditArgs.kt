@@ -1,6 +1,7 @@
 package com.bluesquare.iaso
 
 import com.beust.jcommander.Parameter
+import com.beust.jcommander.ParametersDelegate
 import com.beust.jcommander.converters.IParameterSplitter
 
 data class EditArgs(
@@ -41,4 +42,24 @@ data class EditArgs(
  */
 class WholeValue : IParameterSplitter {
     override fun split(value: String): List<String> = listOf(value)
+}
+
+/** `fake`'s arguments: `new`'s (`-a` optional), and how to make up the rest. */
+class FakeArgs {
+    @ParametersDelegate
+    var edit = EditArgs()
+
+    // a String, parsed by `Main.fakeOptions`: a Long field needs JCommander's converter, created by reflection, which
+    // the native image doesn't have
+    @Parameter(names = ["--seed"], description = "fake: same form, answers and seed, same submission (default: random)", order = 8)
+    var seed: String = ""
+
+    @Parameter(names = ["--repeats"], description = "fake: instances of a repeat without a count, MIN..MAX or N (default 1..3)", order = 9)
+    var repeats: String = "1..3"
+
+    @Parameter(names = ["--center"], description = "fake: geopoints around LAT,LON (default 0,0)", order = 10)
+    var center: String = "0,0"
+
+    @Parameter(names = ["--marker"], description = "fake: written to deviceid (and imei, simserial, subscriberid)", order = 11)
+    var marker: String = ""
 }

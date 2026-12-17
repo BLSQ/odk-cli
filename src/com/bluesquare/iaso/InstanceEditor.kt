@@ -86,7 +86,7 @@ class InstanceEditor(private val csvs: Map<String, String> = emptyMap()) {
     }
 
     /** Collect's prefilled answers: by question name, else `_name`; a name the form doesn't have is ignored. */
-    private fun prefill(formDef: FormDef, prefilled: JSONObject) {
+    internal fun prefill(formDef: FormDef, prefilled: JSONObject) {
         for (name in prefilled.keySet()) {
             val value = if (prefilled.isNull(name)) "" else prefilled.get(name).toString()
             val element = firstNamed(formDef.mainInstance.root, name)
@@ -533,7 +533,7 @@ class InstanceEditor(private val csvs: Map<String, String> = emptyMap()) {
     /** In the syntax of the answers' keys: below the root, `[n]` from the 2nd repeat instance on. */
     private fun pathOf(element: TreeElement): String = pathOf(element.ref)
 
-    private fun pathOf(ref: TreeReference): String {
+    internal fun pathOf(ref: TreeReference): String {
         return (1 until ref.size()).joinToString("/") { level ->
             val multiplicity = ref.getMultiplicity(level)
             if (multiplicity > 0) "${ref.getName(level)}[${multiplicity + 1}]" else ref.getName(level)

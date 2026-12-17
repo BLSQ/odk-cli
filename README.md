@@ -139,12 +139,24 @@ The error codes:
 - `READ_ONLY`: a read-only question.
 - `INVALID_SUBMISSION` (`edit`): the saved submission isn't valid XML, or isn't one of this form (another root or
   form id); no `path`.
+- `NOT_GENERATED` (`fake`): a required question no value could be made up for (a file, a constraint no value tried
+  met), and why.
 
 Each error has a `code`, a `path` (as in the answers), a `message` and the `answer` given, if any. Any other failure
 (an unreadable form, a wrong argument) is `{"error": "..."}`, exit code 1 too.
 
 A constraint between questions is checked too: 4 bednets for a household of 1 gives
 `{"path": "bednets", "code": "CONSTRAINT", "answer": "4", "message": "More bednets than people"}`.
+
+### Make up a test submission
+
+    ./odk_cli fake -x examples/household.xml --seed 1 --marker fake-test
+
+A new submission with every question a form client would show answered, for testing a form or what reads its data:
+plausible values made up (names, phone numbers, places by the question's name or label; numbers within the
+constraint, in a range told by their name; choices among those offered), the answers given with `-a` kept: here
+`<head_name>Joseph Moreau</head_name><adults>13</adults><children>12</children>`... On stderr, what was made up:
+`{"seed": 1, "generated": 5, "given": 0, "skipped": []}`. Made-up data only: no real people or places.
 
 The full set of options and rules is below; the [test report](https://gistpreview.github.io/?9930b5471d2f468342d0c77c8dbaa2a6/cases.html)
 shows many more cases (repeats, cascades, dates, `pulldata()`, languages...).
@@ -153,6 +165,7 @@ shows many more cases (repeats, cascades, dates, `pulldata()`, languages...).
 
     odk_cli new  -x form.xml [-p PREFILLED] -a ANSWERS
     odk_cli edit -x form.xml -i submission.xml [-p PREFILLED] -a ANSWERS [-k]
+    odk_cli fake -x form.xml [-p PREFILLED] [-a ANSWERS] [--seed N] [--repeats MIN..MAX] [--center LAT,LON] [--marker TEXT]
     odk_cli version                              # {"version": "1.0.7", "commit": "<git sha>"}, or --version
 
 | option | |
@@ -163,6 +176,10 @@ shows many more cases (repeats, cascades, dates, `pulldata()`, languages...).
 | `-p`, `--prefilled` / `-pf`, `--prefilled-file` | answers set first, by question name, as Collect's intent extras |
 | `-c`, `--csv name=path` | a CSV attachment, for `pulldata()` and `select_one_from_file` (`jr://file-csv/name.csv`) |
 | `-k`, `--keep-existing-problems` | `edit`: problems the submission already had, on questions not answered, are warnings |
+| `--seed` | `fake`: same form, answers and seed, same submission (default: a random seed, printed) |
+| `--repeats` | `fake`: instances of each repeat without a count, and the value of a question counting one (`jr:count`), `MIN..MAX` or `N`, up to 9999 (default `1..3`) |
+| `--center` | `fake`: geopoints, traces and shapes within ~3 km of `LAT,LON` (default `0,0`) |
+| `--marker` | `fake`: written to `deviceid`, `imei`, `simserial`, `subscriberid` when the form has them, unless prefilled |
 
 **Answers** are keyed by path below the root, as in the submission XML: `{"household/population": "7"}`.
 
@@ -187,10 +204,44 @@ shows many more cases (repeats, cascades, dates, `pulldata()`, languages...).
 - With `edit -k`: exit 0, and `{"warnings": [...]}` on stderr for the problems the submission already had.
 - Any other failure: exit 1, `{"error": "..."}` on stderr.
 
+**`fake`** walks the form as a form client steps through it, from the blank form prefilled (`-p`): each question
+shown and not read-only gets the answer given (`-a`), else keeps the value it has (a default, a setvalue, `-p`), else
+a made-up one the form accepts (its constraint, given the answers before it; 20 tries). Then every answer goes through
+`new`. A made-up answer that an answer after it hides or breaks is left out. When `new` refuses an answer given (a
+"no" made up before it hides it), the form is walked again with new values made up, up to 10 times.
+
+- A select: a choice offered there (a cascade's filter, codes such as `1.0` as they are); a yes (`1`, `yes`, `oui`...)
+  4 times in 5 when a no (`0`, `no`, `non`...) is offered too, to show what it hides; an "other" choice 1 time in 5.
+- A number: in a range told by the words of its name, else of its label: a year (`annee`, `year`: the last 5), an age
+  (`age`: 0..80), a percentage (`taux`, `pourcentage`, `rate`: 0..100), a large quantity (`population`, `menages`,
+  `budget`, `cout`, `prix`, `montant`...: 100..5000), else a count (0..20); a repeat's count (`jr:count`) within
+  `--repeats`, whatever instances the answers name (give the count with `-a` for those: `{"beds": "3", "bed[3]/size":
+  "big"}`). Narrowed to the bounds JavaRosa reads from the constraint (`. >= 18 and . <= 60`, as Collect shows
+  them), whole numbers only: a decimal's fractional bounds (`. >= 0.1 and . <= 0.9`) aren't met. An exact value (`. = 1`)
+  isn't found.
+- A date: in the last 30 days, then the next 30 for the later tries (`. > today()`). A time between 7:00 and 18:00.
+- A text, by the words of its name (`telephone0` as `telephone`), else of its label: a phone number (`tel`,
+  `telephone`, `phone`, `cel`...), an email (`mail`), a phrase (`autre`, `other`, `preciser`...), a code (`code`, `num`,
+  `numero`, `lot`, `immat`...: `KN-4827`), a person's name (`nom`, `name`, `responsable`, `chef`...), a place (`village`,
+  `localite`, `quartier`, `adresse`...), else a short sentence; in French.
+- A text or a number whose constraint has `regex(., '...')`: the text above reshaped until it matches (as is,
+  capitalized, without accents, in capitals, letters and digits only, letters only, digits only: `JOSEPH MOREAU` for
+  `^([A-Z]{1,70}\s?)+$`), else one made from the pattern (`^[0-9]{9}$`, `^(\+?237)?[26][0-9]{8}$`,
+  `^[0-9]{7}-[A-Z]{3}-[0-9]{4}$`: classes, groups, `|`, quantifiers; not look-arounds nor back-references).
+- A file (image, audio, video, file): none, the question is listed in `skipped`; give a file name with `-a`
+  (`{"photo": "photo.jpg"}`).
+- Values agree with each other only as far as the constraints require (age groups adding up to a population: give
+  them with `-a`). An org unit picker or an entity reference can't be made up: give it with `-p`. Any question left
+  in `skipped` can be given with `-a`: answers given always win.
+
+Output: the submission on stdout, exit 0, and on stderr `{"seed", "generated", "given", "skipped": [{"path",
+"message"}]}`, `skipped` being the questions shown but left unanswered. Refused as `new`, plus `NOT_GENERATED` for a
+required question left unanswered.
+
 `version` prints what the binary was built from: the release (`dev` for a local build, `preview-<branch>` for a
 preview) and the git commit.
 
-Without `new`, `edit` or `version`, odk_cli validates an entity workflow (`-y`/`-f`, see `EntityWorkflowValidator`).
+Without `new`, `edit`, `fake` or `version`, odk_cli validates an entity workflow (`-y`/`-f`, see `EntityWorkflowValidator`).
 
 ## Scope and contributions
 

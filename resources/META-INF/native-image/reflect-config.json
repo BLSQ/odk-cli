@@ -27,6 +27,11 @@
   "queryAllDeclaredMethods":true
 },
 {
+  "name":"com.bluesquare.iaso.FakeArgs",
+  "allDeclaredFields":true,
+  "queryAllDeclaredMethods":true
+},
+{
   "name":"com.beust.jcommander.converters.BooleanConverter",
   "methods":[{"name":"<init>","parameterTypes":["java.lang.String"] }]
 },
