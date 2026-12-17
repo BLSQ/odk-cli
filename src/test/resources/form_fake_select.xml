@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms">
+  <h:head>
+    <h:title>fake: numeric codes, a yes only with a no</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="fake_select_form" version="2026121701">
+          <education/>
+          <consent/>
+        </data>
+      </instance>
+      <bind nodeset="/data/education" type="string"/>
+      <bind nodeset="/data/consent" type="string"/>
+    </model>
+  </h:head>
+  <h:body>
+    <select1 ref="/data/education">
+      <label>Education level</label>
+      <item><label>None</label><value>1</value></item>
+      <item><label>Primary</label><value>2</value></item>
+      <item><label>Secondary</label><value>3</value></item>
+      <item><label>University</label><value>4</value></item>
+    </select1>
+    <select1 ref="/data/consent">
+      <label>Consent</label>
+      <item><label>Yes</label><value>1</value></item>
+      <item><label>No</label><value>0</value></item>
+      <item><label>Don't know</label><value>8</value></item>
+      <item><label>Refused</label><value>9</value></item>
+    </select1>
+  </h:body>
+</h:html>

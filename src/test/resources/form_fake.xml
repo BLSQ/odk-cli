@@ -1,0 +1,146 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms" xmlns:orx="http://openrosa.org/xforms">
+  <h:head>
+    <h:title>Fake: texts told by name or label, bounds, yes/no, other, read-only, a constraint never met</h:title>
+    <model odk:xforms-version="1.0.0">
+      <instance>
+        <data id="visit_form" version="2026121601">
+          <deviceid/>
+          <card/>
+          <card_holder/>
+          <never_shown/>
+          <code/>
+          <nom_responsable/>
+          <telephone_responsable/>
+          <email/>
+          <village/>
+          <q1/>
+          <remarque/>
+          <motif/>
+          <motif_autre/>
+          <age/>
+          <poids/>
+          <factor/>
+          <children/>
+          <delta/>
+          <annee_prevue/>
+          <q3/>
+          <population_cible/>
+          <q2/>
+          <visit_date/>
+          <next_visit/>
+          <vaccine/>
+          <doses/>
+          <symptoms/>
+          <score/>
+          <level/>
+          <priorities/>
+          <route/>
+          <zone/>
+          <meta>
+            <instanceID/>
+          </meta>
+        </data>
+      </instance>
+      <instance id="motifs">
+        <root>
+          <item><label>Distance</label><name>distance</name></item>
+          <item><label>Coût</label><name>cout</name></item>
+          <item><label>Autre (à préciser)</label><name>autre</name></item>
+        </root>
+      </instance>
+      <instance id="yes_no">
+        <root>
+          <item><label>Oui</label><name>1</name></item>
+          <item><label>Non</label><name>0</name></item>
+        </root>
+      </instance>
+      <instance id="symptoms">
+        <root>
+          <item><label>Fièvre</label><name>fever</name></item>
+          <item><label>Toux</label><name>cough</name></item>
+          <item><label>Éruption</label><name>rash</name></item>
+          <item><label>Diarrhée</label><name>diarrhea</name></item>
+        </root>
+      </instance>
+      <bind nodeset="/data/deviceid" type="string" jr:preload="property" jr:preloadParams="deviceid"/>
+      <bind nodeset="/data/card" type="string" readonly="true()"/>
+      <bind nodeset="/data/card_holder" type="string" relevant=" /data/card != ''"/>
+      <bind nodeset="/data/never_shown" type="string" relevant="false()"/>
+      <bind nodeset="/data/code" type="string" constraint=". = 'never made up'" jr:constraintMsg="Le code du carnet"/>
+      <bind nodeset="/data/nom_responsable" type="string" required="true()"/>
+      <bind nodeset="/data/telephone_responsable" type="string"/>
+      <bind nodeset="/data/email" type="string"/>
+      <bind nodeset="/data/village" type="string"/>
+      <bind nodeset="/data/q1" type="string"/>
+      <bind nodeset="/data/remarque" type="string"/>
+      <bind nodeset="/data/motif" type="string"/>
+      <bind nodeset="/data/motif_autre" type="string" relevant=" /data/motif ='autre'"/>
+      <bind nodeset="/data/age" type="int" constraint=". &gt;= 18 and . &lt;= 60"/>
+      <bind nodeset="/data/poids" type="decimal" constraint=". &gt; 2 and . &lt; 5"/>
+      <bind nodeset="/data/factor" type="decimal" constraint=". = 1"/>
+      <bind nodeset="/data/children" type="int" constraint=". &gt; 0 and . &lt; 4"/>
+      <bind nodeset="/data/delta" type="int" constraint=". &lt;= -1"/>
+      <bind nodeset="/data/annee_prevue" type="int" constraint=". &gt;= 2030"/>
+      <bind nodeset="/data/q3" type="decimal"/>
+      <bind nodeset="/data/population_cible" type="int"/>
+      <bind nodeset="/data/q2" type="int"/>
+      <bind nodeset="/data/visit_date" type="date" constraint=". &lt;= today()"/>
+      <bind nodeset="/data/next_visit" type="date" constraint=". &gt; today()"/>
+      <bind nodeset="/data/vaccine" type="string"/>
+      <bind nodeset="/data/doses" type="int" relevant=" /data/vaccine ='1'"/>
+      <bind nodeset="/data/symptoms" type="string"/>
+      <bind nodeset="/data/score" type="int"/>
+      <bind nodeset="/data/level" type="decimal"/>
+      <bind nodeset="/data/priorities" type="odk:rank"/>
+      <bind nodeset="/data/route" type="geotrace"/>
+      <bind nodeset="/data/zone" type="geoshape"/>
+      <bind nodeset="/data/meta/instanceID" type="string" readonly="true()" jr:preload="uid"/>
+    </model>
+  </h:head>
+  <h:body>
+    <input ref="/data/card"><label>Carte</label></input>
+    <input ref="/data/card_holder"><label>Nom du titulaire de la carte</label></input>
+    <input ref="/data/never_shown"><label>Jamais montrée</label></input>
+    <input ref="/data/code"><label>Code</label></input>
+    <input ref="/data/nom_responsable"><label>Nom du responsable</label></input>
+    <input ref="/data/telephone_responsable"><label>Téléphone</label></input>
+    <input ref="/data/email"><label>Email</label></input>
+    <input ref="/data/village"><label>Village</label></input>
+    <input ref="/data/q1"><label>Nom du chef de village</label></input>
+    <input ref="/data/remarque"><label>Remarque</label></input>
+    <select1 ref="/data/motif">
+      <label>Motif</label>
+      <itemset nodeset="instance('motifs')/root/item"><value ref="name"/><label ref="label"/></itemset>
+    </select1>
+    <input ref="/data/motif_autre"><label>Autre motif, préciser</label></input>
+    <input ref="/data/age"><label>Âge</label></input>
+    <input ref="/data/poids"><label>Poids (kg)</label></input>
+    <input ref="/data/factor"><label>Facteur</label></input>
+    <input ref="/data/children"><label>Enfants</label></input>
+    <input ref="/data/delta"><label>Écart</label></input>
+    <input ref="/data/annee_prevue"><label>Année prévue</label></input>
+    <input ref="/data/q3"><label>Taux de couverture</label></input>
+    <input ref="/data/population_cible"><label>Population cible</label></input>
+    <input ref="/data/q2"><label>Âge du chef de ménage</label></input>
+    <input ref="/data/visit_date"><label>Date de la visite</label></input>
+    <input ref="/data/next_visit"><label>Prochaine visite</label></input>
+    <select1 ref="/data/vaccine">
+      <label>Vacciné ?</label>
+      <itemset nodeset="instance('yes_no')/root/item"><value ref="name"/><label ref="label"/></itemset>
+    </select1>
+    <input ref="/data/doses"><label>Doses</label></input>
+    <select ref="/data/symptoms">
+      <label>Symptômes</label>
+      <itemset nodeset="instance('symptoms')/root/item"><value ref="name"/><label ref="label"/></itemset>
+    </select>
+    <range ref="/data/score" start="1" end="10" step="1"><label>Score</label></range>
+    <range ref="/data/level" start="10" end="0" step="2.5"><label>Niveau</label></range>
+    <odk:rank ref="/data/priorities">
+      <label>Priorités</label>
+      <itemset nodeset="instance('symptoms')/root/item"><value ref="name"/><label ref="label"/></itemset>
+    </odk:rank>
+    <input ref="/data/route"><label>Route</label></input>
+    <input ref="/data/zone"><label>Zone</label></input>
+  </h:body>
+</h:html>

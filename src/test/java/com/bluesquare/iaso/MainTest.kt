@@ -148,8 +148,28 @@ class MainTest(case: CliCase) : CliCaseTest(case) {
                 stdout = """<data id="person_form" version="2026120301"><name/><age>3</age><meta><instanceID>{uuid}</instanceID></meta></data>""",
             ),
 
+            CliCase(
+                "new: a non-ASCII answer in -a, without a locale (LC_ALL=C)",
+                listOf("new", "-x", "res:form_basic.xml", "-a", """{"name": "Santé"}"""),
+                0,
+                stdout = """<data id="person_form" version="2026120301"><name>Santé</name><age/><meta><instanceID>{uuid}</instanceID></meta></data>""",
+                bug = "Sant�� saved: without a locale the JVM and the native binary decode the arguments as ASCII; -af is fine",
+            ),
+
+            // ---------- fake ----------
+            CliCase(
+                "fake prints the submission, what was made up on stderr; no answers needed",
+                listOf("fake", "-x", "res:form_basic.xml", "--seed", "1"),
+                0,
+                stdout = """<data id="person_form" version="2026120301">
+                              <name>Joseph Moreau</name><age>4</age><meta><instanceID>{uuid}</instanceID></meta>
+                            </data>""",
+                stderr = """{"seed": 1, "generated": 2, "given": 0, "skipped": []}""",
+            ),
+
             // ---------- arguments ----------
             CliCase("no --xform", listOf("new", "-a", "{}"), 1, stderr = error("--xform is required")),
+            CliCase("fake: no --xform", listOf("fake", "--seed", "1"), 1, stderr = error("--xform is required")),
             CliCase(
                 "edit without --instance",
                 listOf("edit", "-x", "res:form_basic.xml", "-a", "{}"), 1, stderr = error("--instance is required"),
@@ -233,4 +253,27 @@ class MainVersionTest {
 
     @Test
     fun `--version too`() = assertPrintsTheVersion("--version")
+}
+
+/**
+ * Outside UTC, as on a server set to its country's time zone: the native binary printed Joda-Time's
+ * `Resource not found: "org/joda/time/tz/data/ZoneInfoMap"` on stderr at the first `now()` (its zone data was not in
+ * the image), so stderr was no longer the JSON IASO reads. Not a [CliCase]: it runs in another time zone than UTC,
+ * and the hour it expects is only known when it runs.
+ */
+class MainTimeZoneTest {
+
+    @Test
+    fun `now() outside UTC, nothing on stderr and the local hour`() {
+        val zone = java.time.ZoneId.of("Africa/Kinshasa")
+        fun hour() = "%02d".format(java.time.ZonedDateTime.now(zone).hour)
+        val before = hour()
+        val form = File(MainTimeZoneTest::class.java.getResource("/form_now_timezone.xml")!!.toURI()).path
+        val (exitCode, stdout, stderr) = odkCli(listOf("new", "-x", form, "-a", """{"name":"Ana"}"""), zone.id)
+        val after = hour()
+        assertEquals("exit code, stderr: $stderr", 0, exitCode)
+        assertEquals("stderr", "", stderr)
+        val hour = Regex("<now_hour>([^<]*)</now_hour>").find(stdout)?.groupValues?.get(1)
+        assertTrue("now_hour $hour, the hour in $zone was $before then $after", hour == before || hour == after)
+    }
 }
