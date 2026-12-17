@@ -148,6 +148,14 @@ class MainTest(case: CliCase) : CliCaseTest(case) {
                 stdout = """<data id="person_form" version="2026120301"><name/><age>3</age><meta><instanceID>{uuid}</instanceID></meta></data>""",
             ),
 
+            CliCase(
+                "new: a non-ASCII answer in -a, without a locale (LC_ALL=C)",
+                listOf("new", "-x", "res:form_basic.xml", "-a", """{"name": "Santé"}"""),
+                0,
+                stdout = """<data id="person_form" version="2026120301"><name>Santé</name><age/><meta><instanceID>{uuid}</instanceID></meta></data>""",
+                bug = "Sant�� saved: without a locale the JVM and the native binary decode the arguments as ASCII; -af is fine",
+            ),
+
             // ---------- arguments ----------
             CliCase("no --xform", listOf("new", "-a", "{}"), 1, stderr = error("--xform is required")),
             CliCase(
