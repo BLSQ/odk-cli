@@ -238,7 +238,8 @@ class MainVersionTest {
 /**
  * Outside UTC, as on a server set to its country's time zone: the native binary printed Joda-Time's
  * `Resource not found: "org/joda/time/tz/data/ZoneInfoMap"` on stderr at the first `now()` (its zone data was not in
- * the image), so stderr was no longer the JSON IASO reads.
+ * the image), so stderr was no longer the JSON IASO reads. Not a [CliCase]: it runs in another time zone than UTC,
+ * and the hour it expects is only known when it runs.
  */
 class MainTimeZoneTest {
 
