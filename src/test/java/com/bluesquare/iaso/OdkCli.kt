@@ -15,24 +15,23 @@ val ODK_CLI_BINARY: String? = System.getenv("ODK_CLI_BINARY")?.ifBlank { null }
 /**
  * One odk_cli call: the exit code, stdout, stderr (trimmed). The native binary when [ODK_CLI_BINARY] is set, else
  * `Main` in its own JVM (it ends with `exitProcess`), with the test JVM's JaCoCo agent so that it counts in the
- * coverage.
+ * coverage. In UTC as the test JVM (`{today}`), unless `timeZone` is given.
  */
-fun odkCli(args: List<String>): Triple<Int, String, String> {
+fun odkCli(args: List<String>, timeZone: String = "UTC"): Triple<Int, String, String> {
     val command = if (ODK_CLI_BINARY != null) {
         listOf(ODK_CLI_BINARY)
     } else {
         val jvm = ManagementFactory.getRuntimeMXBean().inputArguments.filter {
-            it.startsWith("-javaagent:") || it.startsWith("-Duser.timezone=")
+            it.startsWith("-javaagent:")
         }
-        listOf(File(System.getProperty("java.home"), "bin/java").path) + jvm +
+        listOf(File(System.getProperty("java.home"), "bin/java").path) + jvm + "-Duser.timezone=$timeZone" +
             listOf("-cp", System.getProperty("java.class.path"), Main::class.java.name)
     }
     val process = ProcessBuilder(command + args).apply {
         // without a locale, as in a slim container: nothing may depend on it
         environment().keys.removeAll { it == "LANG" || it.startsWith("LC_") }
         environment()["LC_ALL"] = "C"
-        // in UTC as the test JVM (`{today}`), the native binary too
-        environment()["TZ"] = "UTC"
+        environment()["TZ"] = timeZone
     }.start()
     val stdout = process.inputStream.bufferedReader(Charsets.UTF_8).readText()
     val stderr = process.errorStream.bufferedReader(Charsets.UTF_8).readText()

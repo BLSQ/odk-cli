@@ -234,3 +234,25 @@ class MainVersionTest {
     @Test
     fun `--version too`() = assertPrintsTheVersion("--version")
 }
+
+/**
+ * Outside UTC, as on a server set to its country's time zone: the native binary printed Joda-Time's
+ * `Resource not found: "org/joda/time/tz/data/ZoneInfoMap"` on stderr at the first `now()` (its zone data was not in
+ * the image), so stderr was no longer the JSON IASO reads.
+ */
+class MainTimeZoneTest {
+
+    @Test
+    fun `now() outside UTC, nothing on stderr and the local hour`() {
+        val zone = java.time.ZoneId.of("Africa/Kinshasa")
+        fun hour() = "%02d".format(java.time.ZonedDateTime.now(zone).hour)
+        val before = hour()
+        val form = File(MainTimeZoneTest::class.java.getResource("/form_now_timezone.xml")!!.toURI()).path
+        val (exitCode, stdout, stderr) = odkCli(listOf("new", "-x", form, "-a", """{"name":"Ana"}"""), zone.id)
+        val after = hour()
+        assertEquals("exit code, stderr: $stderr", 0, exitCode)
+        assertEquals("stderr", "", stderr)
+        val hour = Regex("<now_hour>([^<]*)</now_hour>").find(stdout)?.groupValues?.get(1)
+        assertTrue("now_hour $hour, the hour in $zone was $before then $after", hour == before || hour == after)
+    }
+}
