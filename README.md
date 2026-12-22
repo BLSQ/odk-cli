@@ -332,8 +332,23 @@ report of your own (a branch), `gh gist create build/reports/tests/cases.html`, 
 
 Releases are [GitHub releases](https://github.com/BLSQ/odk-cli/releases), built and published by the
 [Release workflow](.github/workflows/release.yml): the binary from the Dockerfile, the command line and InstanceEditor
-cases run against it, then `odk_cli-linux-amd64` and its `.sha256` attached to the release. The release notes (and
-the run's summary) give the `ODK_CLI_URL` / `ODK_CLI_SHA256` lines for IASO's Dockerfiles.
+cases run against it, then `odk_cli-linux-amd64`, its `.sha256` and its Python wheel attached to the release. The
+release notes (and the run's summary) give the lines to copy in IASO: `ODK_CLI_URL` / `ODK_CLI_SHA256` for its
+Dockerfiles, or the wheel's URL for its `pyproject.toml`.
+
+**The wheel** (`scripts/wheel.py`) holds the same binary, no Python code: a Python project installs odk_cli as any
+dependency, in its environment's `bin`, the version and the checksum pinned in `uv.lock`. Linux x86_64 only, hence the
+marker - elsewhere it is skipped:
+
+```toml
+[project]
+dependencies = ["odk-cli ; sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+odk-cli = { url = "https://github.com/BLSQ/odk-cli/releases/download/v<version>/odk_cli-<version>-py3-none-manylinux_2_34_x86_64.whl" }
+```
+
+It is in the releases after 1.0.8.
 
 **Official release**, for IASO's Dockerfiles: from what is on `main`.
 
@@ -349,8 +364,8 @@ published once: the workflow refuses one that exists, so a checksum pinned in IA
     gh workflow run release.yml --ref <branch>                 # or Actions > Release > Run workflow, on the branch
 
 It publishes the pre-release `preview-<branch>` (`/`, and any character but letters, digits, `.`, `_` and `-`,
-becomes `-`), replaced at the next run and removed when the branch is deleted. Its checksum changes at each run: for a
-local IASO image only, never pinned in IASO's Dockerfiles.
+becomes `-`), replaced at the next run and removed when the branch is deleted. Its checksum changes at each run (and
+its wheel's version, `0.0.0.dev<run number>`): for a local IASO only, never pinned in IASO.
 
 A local build of a version, without publishing it: `uv run scripts/release.py build 1.0.6` (`dist/1.0.6/`).
 

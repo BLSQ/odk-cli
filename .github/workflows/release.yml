@@ -1,10 +1,11 @@
 name: Release
 
-# The native binary as a GitHub release, downloaded by IASO's Docker images (ODK_CLI_URL / ODK_CLI_SHA256):
+# The native binary as a GitHub release, alone (ODK_CLI_URL / ODK_CLI_SHA256 in IASO's Dockerfiles) and as a Python
+# wheel (scripts/wheel.py, for a pyproject.toml):
 # - official: "Run workflow" on main, with a version (1.0.6) or without (the next patch after the latest vX.Y.Z tag)
 #   -> release v1.0.6, never replaced
 # - preview: "Run workflow" on another branch, without a version -> pre-release preview-<branch>, replaced at each run
-#   and removed with the branch; for manual tests, IASO's Dockerfiles never pin one
+#   and removed with the branch; for manual tests, IASO never pins one
 # Both run the command line and InstanceEditor cases against the binary before publishing it.
 
 on:
@@ -59,6 +60,7 @@ jobs:
               exit 1
             fi
             echo "preview=false" >> "$GITHUB_OUTPUT"
+            echo "WHEEL_VERSION=$VERSION" >> "$GITHUB_ENV"
           else
             if [ -n "$VERSION" ]; then
               echo "::error::Versions are released from main only: run it on main, or without a version for a preview"
@@ -66,6 +68,8 @@ jobs:
             fi
             tag="preview-$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')"
             echo "preview=true" >> "$GITHUB_OUTPUT"
+            # another version, so another URL, at each run: uv keeps what it downloaded from one
+            echo "WHEEL_VERSION=0.0.0.dev$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           # built into the binary (`odk_cli version`), and what the native cases expect from it
@@ -107,6 +111,15 @@ jobs:
         env:
           ODK_CLI_BINARY: ${{ runner.temp }}/dist/${{ env.BINARY }}
 
+      - uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: false
+      - name: The binary as a Python wheel, installed with uv
+        run: |
+          wheel=$(uv run scripts/wheel.py "$RUNNER_TEMP/dist/$BINARY" "$WHEEL_VERSION")
+          scripts/check_wheel.sh "$wheel" "$RUNNER_TEMP/dist/$BINARY"
+          echo "WHEEL=$(basename "$wheel")" >> "$GITHUB_ENV"
+
       - name: Publish
         env:
           TAG: ${{ steps.tag.outputs.tag }}
@@ -116,35 +129,43 @@ jobs:
           checksum=$(cut -d ' ' -f 1 "$BINARY.sha256")
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$BINARY"
           lines=$'```\nARG ODK_CLI_URL='"$url"$'\nARG ODK_CLI_SHA256='"$checksum"$'\n```'
+          wheel_url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$WHEEL"
+          lines+=$'\n\nAs a Python dependency (`[tool.uv.sources]` of a pyproject.toml, then `uv lock`):\n\n'
+          lines+=$'```\nodk-cli = { url = "'"$wheel_url"$'" }\n```'
           if [ "$PREVIEW" = true ]; then
             notes="Preview of the branch \`$GITHUB_REF_NAME\` at $GITHUB_SHA, replaced at each run: for manual tests only."
             notes+=$'\n\nIn a local IASO image (docker/django/Dockerfile):\n\n'"$lines"
             gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --cleanup-tag --yes 2>/dev/null || true
-            gh release create "$TAG" "$BINARY" "$BINARY.sha256" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            gh release create "$TAG" "$BINARY" "$BINARY.sha256" "$WHEEL" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "$TAG" --notes "$notes" --prerelease --latest=false
           else
             notes=$'In IASO\'s docker/django/Dockerfile and docker/prod/Dockerfile:\n\n'"$lines"
-            gh release create "$TAG" "$BINARY" "$BINARY.sha256" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            gh release create "$TAG" "$BINARY" "$BINARY.sha256" "$WHEEL" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "$TAG" --notes "$notes" --generate-notes --latest
           fi
 
-      - name: Check the published binary, as the Docker builds download it
+      - name: Check the published files, as IASO downloads them
         env:
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$BINARY"
-          # a just-published file can answer 404 for a few seconds
-          downloaded=$(curl -fsSL --retry 6 --retry-delay 5 --retry-all-errors "$url" | sha256sum | cut -d ' ' -f 1)
-          expected=$(cut -d ' ' -f 1 "$RUNNER_TEMP/dist/$BINARY.sha256")
-          if [ "$downloaded" != "$expected" ]; then
-            echo "::error::$url has sha256 $downloaded, not $expected"
-            exit 1
-          fi
+          release="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          for file in "$WHEEL" "$BINARY"; do
+            # a just-published file can answer 404 for a few seconds
+            downloaded=$(curl -fsSL --retry 6 --retry-delay 5 --retry-all-errors "$release/$file" | sha256sum | cut -d ' ' -f 1)
+            expected=$(sha256sum "$RUNNER_TEMP/dist/$file" | cut -d ' ' -f 1)
+            if [ "$downloaded" != "$expected" ]; then
+              echo "::error::$release/$file has sha256 $downloaded, not $expected"
+              exit 1
+            fi
+          done
           {
             echo "### $TAG"
             echo '```'
-            echo "ARG ODK_CLI_URL=$url"
-            echo "ARG ODK_CLI_SHA256=$expected"
+            echo "ARG ODK_CLI_URL=$release/$BINARY"
+            echo "ARG ODK_CLI_SHA256=$(cut -d ' ' -f 1 "$RUNNER_TEMP/dist/$BINARY.sha256")"
+            echo '```'
+            echo '```'
+            echo "odk-cli = { url = \"$release/$WHEEL\" }"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
