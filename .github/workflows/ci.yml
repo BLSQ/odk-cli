@@ -62,6 +62,11 @@ jobs:
         run: ./gradlew test --console=plain --tests 'com.bluesquare.iaso.*'
         env:
           ODK_CLI_BINARY: ${{ runner.temp }}/odk_cli
+      - uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: false
+      - name: The binary as a Python wheel, installed with uv
+        run: scripts/check_wheel.sh "$(uv run scripts/wheel.py "$RUNNER_TEMP/odk_cli" dev)" "$RUNNER_TEMP/odk_cli"
       - if: failure()
         uses: actions/upload-artifact@v4.6.2
         with:
